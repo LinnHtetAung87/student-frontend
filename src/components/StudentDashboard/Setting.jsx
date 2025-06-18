@@ -73,7 +73,7 @@ const Setting = () => {
             if (!token) throw new Error("Authentication token not found. Please log in.");
 
             const response = await axios.put(
-                "http://localhost:5000/api/setting/change-password",
+                "https://student-backend-navy.vercel.app/api/setting/change-password",
                 setting,
                 { headers: { Authorization: `Bearer ${token}` } }
             );
