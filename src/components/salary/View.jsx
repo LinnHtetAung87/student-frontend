@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import { FaSearch, FaDollarSign, FaCalendarAlt } from 'react-icons/fa'; // Added icons
-import { useAuth } from '../../context/authContext';
+import { useAuth } from '../../context/AuthContext';
 
 const View = () => {
     const { id } = useParams();
