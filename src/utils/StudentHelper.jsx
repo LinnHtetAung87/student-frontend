@@ -45,7 +45,7 @@ export const columns = [
 // Modified fetchDepartments to throw errors
 export const fetchDepartments = async () => {
   try {
-    const response = await axios.get('http://localhost:5000/api/department', {
+    const response = await axios.get('https://student-backend-navy.vercel.app/api/department', {
       headers: {
         "Authorization": `Bearer ${localStorage.getItem('token')}`
       }
@@ -66,7 +66,7 @@ export const fetchDepartments = async () => {
 // Modified getStudents to throw errors
 export const getStudents = async (id) => {
   try {
-    const response = await axios.get(`http://localhost:5000/api/student/department/${id}`, {
+    const response = await axios.get(`https://student-backend-navy.vercel.app/api/student/department/${id}`, {
       headers: {
         "Authorization": `Bearer ${localStorage.getItem('token')}`
       }
