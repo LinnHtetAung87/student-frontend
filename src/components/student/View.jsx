@@ -14,7 +14,7 @@ const View = () => {
             setLoading(true); // Start loading
             setStatusMessage(''); // Clear previous messages
             try {
-                const response = await axios.get(`http://localhost:5000/api/student/${id}`, {
+                const response = await axios.get(`https://student-backend-navy.vercel.app/api/student/${id}`, {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },
@@ -124,10 +124,3 @@ const DetailField = ({ label, value, icon }) => (
 );
 
 export default View;
-
-// ---
-// 📌 Helper Functions
-// ---
-// This capitalize function is now integrated directly into the component or kept external based on preference.
-// Note: It's often good practice to define helper functions that don't depend on component state outside the component
-// or memoize them if they are re-created on every render and used heavily.
