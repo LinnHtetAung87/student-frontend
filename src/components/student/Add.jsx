@@ -88,7 +88,7 @@ const Add = () => {
         });
 
         try {
-            const response = await axios.post('http://localhost:5000/api/student/add', dataToSend, {
+            const response = await axios.post('https://student-backend-navy.vercel.app/api/student/add', dataToSend, {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`,
                     "Content-Type": "multipart/form-data" // Important for FormData
