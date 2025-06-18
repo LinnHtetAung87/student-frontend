@@ -46,7 +46,7 @@ const DepartmentList = () => {
     setIsLoading(true);
     setError(null); // Clear previous errors
     try {
-      const response = await axios.get('http://localhost:5000/api/department', {
+      const response = await axios.get('https://student-backend-navy.vercel.app/api/department', {
         headers: {
           "Authorization": `Bearer ${localStorage.getItem('token')}`
         }
@@ -82,7 +82,7 @@ const DepartmentList = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this department? This action cannot be undone.')) {
       try {
-        const response = await axios.delete(`http://localhost:5000/api/departments/${id}`, {
+        const response = await axios.delete(`https://student-backend-navy.vercel.app/api/departments/${id}`, {
           headers: {
             "Authorization": `Bearer ${localStorage.getItem('token')}`
           }
