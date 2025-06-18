@@ -1,233 +1,466 @@
-import React, { useEffect, useState } from 'react';
-import { useParams } from "react-router-dom";
+import React, { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
-import DataTable from 'react-data-table-component';
-import { FaSearch, FaDollarSign, FaCalendarAlt } from 'react-icons/fa'; // Added icons
-import { useAuth } from '../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { FaBuilding, FaUser, FaMoneyBillWave, FaDollarSign, FaMinusCircle, FaCalendarAlt, FaSpinner, FaExclamationTriangle, FaCheckCircle, FaPlusSquare } from 'react-icons/fa'; // Import relevant icons
 
-const View = () => {
-    const { id } = useParams();
-    const [salaries, setSalaries] = useState([]);
-    const [filteredSalaries, setFilteredSalaries] = useState([]);
-    const [search, setSearch] = useState('');
-    const [loading, setLoading] = useState(true); // New: Loading state
-    const [error, setError] = useState(null);     // New: Error state
-    const {user} = useAuth();
+// Assuming these helper functions are in src/utils/StudentHelper.js
+import { fetchDepartments, getStudents } from '../../utils/StudentHelper';
 
-    const fetchSalaries = async () => {
-        setLoading(true); // Set loading to true before fetching
-        setError(null);   // Clear any previous errors
-        try {
-            const response = await axios.get(`https://student-backend-navy.vercel.app/api/salary/${id}/${user.role}`, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+const AddSalary = () => {
+    const [salary, setSalary] = useState({
+        studentId: '', // Changed from null to empty string for select default
+        basicSalary: '', // Changed to empty string for initial input
+        allowances: '',
+        deductions: '',
+        payDate: ''
+    });
+
+    const [departments, setDepartments] = useState([]);
+    const [students, setStudents] = useState([]);
+
+    const [isLoadingInitial, setIsLoadingInitial] = useState(true); // For initial departments fetch
+    const [isFetchingStudents, setIsFetchingStudents] = useState(false); // For students fetch after department change
+    const [isSubmitting, setIsSubmitting] = useState(false); // For form submission
+
+    const [fetchError, setFetchError] = useState(null); // For errors during initial data fetches
+    const [submitError, setSubmitError] = useState(null); // For errors during form submission
+    const [validationErrors, setValidationErrors] = useState({}); // For client-side validation errors
+    const [successMessage, setSuccessMessage] = useState(null); // For success feedback
+
+    const navigate = useNavigate();
+
+    // Refs for input fields to programmatically focus after clearing
+    const departmentSelectRef = useRef(null);
+
+    // --- Initial Data Fetch: Departments ---
+    useEffect(() => {
+        const loadInitialData = async () => {
+            setIsLoadingInitial(true);
+            setFetchError(null); // Clear previous errors
+            try {
+                const depList = await fetchDepartments();
+                setDepartments(depList);
+                // Optionally, if there's a default department, select it and load students
+                if (depList && depList.length > 0) {
+                    // You might want to pre-select the first department or based on some other logic
+                    // setSalary(prev => ({ ...prev, departmentId: depList[0]._id }));
+                    // const initialStudents = await getStudents(depList[0]._id);
+                    // setStudents(initialStudents);
                 }
-            });
-            if (response.data.success) {
-                setSalaries(response.data.salary);
-                // No need to set filteredSalaries here, useEffect will handle it
-            } else {
-                // If API returns success:false, display its message
-                setError(response.data.message || "Failed to fetch salary data.");
+            } catch (err) {
+                console.error("Error loading initial data:", err);
+                setFetchError(err.message || "Failed to load initial data (departments).");
+            } finally {
+                setIsLoadingInitial(false);
+            }
+        };
+        loadInitialData();
+    }, []); // Runs once on component mount
+
+    // --- Handle Department Change and Fetch Students ---
+    const handleDepartmentChange = async (e) => {
+        const departmentId = e.target.value;
+        setSalary(prev => ({ ...prev, studentId: '', departmentId: departmentId })); // Reset student when department changes
+        setStudents([]); // Clear current students
+        setValidationErrors(prev => ({ ...prev, departmentId: null, studentId: null })); // Clear errors for these fields
+
+        if (!departmentId) {
+            return; // No department selected, no students to fetch
+        }
+
+        setIsFetchingStudents(true);
+        setFetchError(null); // Clear previous errors
+        try {
+            const studentList = await getStudents(departmentId);
+            setStudents(studentList);
+            if (studentList.length === 0) {
+                setFetchError("No students found for the selected department.");
             }
         } catch (err) {
-            console.error("Error fetching salary data:", err);
-            // More robust error handling
-            if (err.response && err.response.data && err.response.data.message) {
-                setError(err.response.data.message);
-            } else {
-                setError("An unexpected error occurred while fetching salary data.");
-            }
+            console.error("Error fetching students:", err);
+            setFetchError(err.message || "Failed to load students for this department.");
         } finally {
-            setLoading(false); // Set loading to false after fetch completes
+            setIsFetchingStudents(false);
         }
     };
 
-    useEffect(() => {
-        fetchSalaries();
-    }, [id]); // Depend on 'id' so data refetches if ID in URL changes
-
-    useEffect(() => {
-        const lowerCaseSearch = search.toLowerCase();
-        const filtered = salaries.filter(item =>
-            // Safely access studentId.studentId
-            item.studentId?.studentId?.toLowerCase().includes(lowerCaseSearch) ||
-            item.studentId?.userId?.name?.toLowerCase().includes(lowerCaseSearch) // Allow search by student name too
-        );
-        setFilteredSalaries(filtered);
-    }, [search, salaries]); // Re-filter whenever search term or original salaries change
-
-    const formatCurrency = (amount) => {
-        // Ensure amount is a number before parsing
-        const numericAmount = parseFloat(amount);
-        if (isNaN(numericAmount)) {
-            return '$ 0'; // Handle non-numeric values gracefully
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setSalary((prev) => ({ ...prev, [name]: value }));
+        // Clear specific validation error as user types
+        if (validationErrors[name]) {
+            setValidationErrors(prev => ({ ...prev, [name]: null }));
         }
-        return `$ ${numericAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        // Clear general fetch error if it was "no students found" when user picks department
+        if (name === "studentId" && fetchError === "No students found for the selected department.") {
+            setFetchError(null);
+        }
     };
 
-    const formatDate = (dateStr) => {
-        if (!dateStr) return 'N/A'; // Handle null/undefined dates
+    // --- Form Submission ---
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        setSubmitError(null); // Clear general submission error
+        setValidationErrors({}); // Clear all previous validation errors
+        setSuccessMessage(null);
+
+        // Client-side validation
+        const errors = {};
+        if (!salary.departmentId) errors.departmentId = "Please select a department.";
+        if (!salary.studentId) errors.studentId = "Please select a student.";
+        if (salary.basicSalary === '' || isNaN(salary.basicSalary) || parseFloat(salary.basicSalary) < 0) {
+            errors.basicSalary = "Basic Salary must be a non-negative number.";
+        }
+        if (salary.allowances === '' || isNaN(salary.allowances) || parseFloat(salary.allowances) < 0) {
+            errors.allowances = "Allowances must be a non-negative number.";
+        }
+        if (salary.deductions === '' || isNaN(salary.deductions) || parseFloat(salary.deductions) < 0) {
+            errors.deductions = "Deductions must be a non-negative number.";
+        }
+        if (!salary.payDate) errors.payDate = "Pay Date is required.";
+
+        if (Object.keys(errors).length > 0) {
+            setValidationErrors(errors);
+            setIsSubmitting(false);
+            // Optionally focus on the first error field for better UX
+            if (errors.departmentId && departmentSelectRef.current) {
+                departmentSelectRef.current.focus();
+            }
+            return;
+        }
+
         try {
-            const date = new Date(dateStr);
-            return date.toLocaleDateString('en-US', {
-                year: 'numeric', month: 'short', day: 'numeric'
+            // Ensure numbers are sent as numbers, not strings
+            const dataToSend = {
+                ...salary,
+                basicSalary: parseFloat(salary.basicSalary),
+                allowances: parseFloat(salary.allowances),
+                deductions: parseFloat(salary.deductions),
+            };
+
+            const response = await axios.post(`https://student-backend-navy.vercel.app/api/salary/add`, dataToSend, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
             });
-        } catch (e) {
-            console.error("Invalid date string:", dateStr, e);
-            return 'Invalid Date'; // Handle malformed date strings
-        }
+
+            if (response.data.success) {
+                setSuccessMessage("Salary added successfully!");
+                // Clear the form fields after successful submission
+                setSalary({
+                    studentId: '',
+                    basicSalary: '',
+                    allowances: '',
+                    deductions: '',
+                    payDate: ''
+                });
+                setDepartments([]); // Re-fetch departments to ensure fresh state if needed, or just clear students
+                setStudents([]);
+                // Optionally, you might want to re-load initial data if the form is meant for continuous entry
+                // loadInitialData();
+                // Focus back on the department select
+                if (departmentSelectRef.current) {
+                    departmentSelectRef.current.focus();
+                }
+
+                // Navigate after a short delay
+                setTimeout(() => {
+                    navigate('/admin-dashboard/students'); // Or navigate to a salary list page
+                }, 1500);
+            } else {
+                setSubmitError(response.data.error || "Failed to add salary.");
+            }
+        } catch (error) {
+            console.error("Error adding salary:", error);
+            if (error.response && error.response.data && error.response.data.error) {
+                setSubmitError(error.response.data.error); } else {
+    setSubmitError("An unexpected error occurred. Please check your network and try again.");
+}
+        } finally {
+    setIsSubmitting(false);
+}
     };
 
-    const columns = [
-        {
-            name: 'SNO',
-            selector: (_, index) => index + 1,
-            sortable: true,
-            width: '80px',
-        },
-        {
-            name: 'Student ID',
-            selector: row => row.studentId?.studentId || 'N/A',
-            sortable: true,
-        },
-        
-        {
-            name: 'Basic Salary',
-            selector: row => formatCurrency(row.basicSalary),
-            sortable: true,
-            right: true, // Align numbers to the right
-        },
-        {
-            name: 'Allowance',
-            selector: row => formatCurrency(row.allowances),
-            sortable: true,
-            right: true,
-        },
-        {
-            name: 'Deduction',
-            selector: row => formatCurrency(row.deductions),
-            sortable: true,
-            right: true,
-        },
-        {
-            name: 'Net Salary',
-            selector: row => formatCurrency(row.netSalary),
-            sortable: true,
-            right: true,
-        },
-        {
-            name: 'Pay Date',
-            selector: row => formatDate(row.payDate),
-            sortable: true,
-        },
-    ];
-
+// --- Render Logic ---
+if (isLoadingInitial) {
     return (
-        <div className="p-6 max-w-6xl mx-auto">
-            <div className="bg-white shadow-xl rounded-lg p-6 border border-gray-200">
-                <h2 className="text-3xl font-extrabold text-center mb-6 text-gray-800 flex items-center justify-center gap-3">
-                    <FaDollarSign className="text-green-500" /> Salary History
-                </h2>
-
-                {/* Loading and Error Feedback */}
-                {loading && (
-                    <div className="text-center py-8 text-blue-600">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                        Loading salary data...
-                    </div>
-                )}
-
-                {error && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-                        <strong className="font-bold">Error! </strong>
-                        <span className="block sm:inline">{error}</span>
-                    </div>
-                )}
-
-                {!loading && !error && (
-                    <>
-                        <div className="flex items-center mb-4 relative w-full sm:w-1/2 lg:w-1/3">
-                            <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                            <input
-                                type="text"
-                                placeholder="Search by Student ID or Name..."
-                                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                            />
-                        </div>
-
-                        <DataTable
-                            columns={columns}
-                            data={filteredSalaries}
-                            pagination
-                            highlightOnHover
-                            pointerOnHover // Adds pointer cursor on hover for clickable rows (if you add an onClick)
-                            striped
-                            responsive
-                            fixedHeader
-                            fixedHeaderScrollHeight="400px"
-                            className="rounded-lg overflow-hidden border border-gray-200" // Added rounded corners and border to table
-                            noDataComponent={
-                                <div className="p-6 text-center text-gray-500">
-                                    <FaCalendarAlt className="mx-auto text-5xl mb-3 text-gray-400" />
-                                    <p className="font-medium">No salary records found matching your criteria.</p>
-                                    {search && <p className="text-sm mt-1">Try a different search term or clear the filter.</p>}
-                                </div>
-                            }
-                            // Custom styles for better look
-                            customStyles={{
-                                header: {
-                                    style: {
-                                        minHeight: '56px',
-                                        backgroundColor: '#f8f8f8', // Light gray background for header
-                                        fontSize: '1rem',
-                                        fontWeight: 'bold',
-                                        color: '#333',
-                                    },
-                                },
-                                headRow: {
-                                    style: {
-                                        borderBottomWidth: '1px',
-                                        borderBottomColor: '#e5e7eb', // border-gray-200
-                                    },
-                                },
-                                headCells: {
-                                    style: {
-                                        paddingLeft: '16px',
-                                        paddingRight: '16px',
-                                    },
-                                },
-                                cells: {
-                                    style: {
-                                        paddingLeft: '16px',
-                                        paddingRight: '16px',
-                                        fontSize: '0.9rem',
-                                    },
-                                },
-                                rows: {
-                                    highlightOnHoverStyle: {
-                                        backgroundColor: '#e6f7ff', // Light blue on hover
-                                        borderBottomColor: '#e6f7ff',
-                                        borderRadius: '4px',
-                                        outline: '1px solid #99d6ff',
-                                        color: '#000',
-                                    },
-                                },
-                                pagination: {
-                                    style: {
-                                        borderTopWidth: '1px',
-                                        borderTopColor: '#e5e7eb', // border-gray-200
-                                    },
-                                },
-                            }}
-                        />
-                    </>
-                )}
+        <div className="flex justify-center items-center h-screen bg-gray-50">
+            <div className="flex flex-col items-center p-8 bg-white rounded-lg shadow-xl">
+                <FaSpinner className="animate-spin text-5xl text-blue-500 mb-4" />
+                <p className="text-xl font-semibold text-gray-700">Loading departments...</p>
+                <p className="text-sm text-gray-500 mt-2">Please wait while we fetch initial data.</p>
             </div>
         </div>
     );
+}
+
+if (fetchError && !isFetchingStudents) { // Only show global fetch error if not currently fetching students
+    return (
+        <div className="flex justify-center items-center h-screen bg-gray-50">
+            <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-8 rounded-md shadow-lg text-center flex flex-col items-center gap-4">
+                <FaExclamationTriangle className="text-red-500 text-5xl" />
+                <h3 className="text-2xl font-bold">Error Loading Data</h3>
+                <p className="text-lg">{fetchError}</p>
+                <button
+                    onClick={async () => {
+                        // Retry fetching initial data
+                        setIsLoadingInitial(true);
+                        setFetchError(null);
+                        try {
+                            const depList = await fetchDepartments();
+                            setDepartments(depList);
+                        } catch (err) {
+                            setFetchError(err.message || "Failed to retry loading departments.");
+                        } finally {
+                            setIsLoadingInitial(false);
+                        }
+                    }}
+                    className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-200 shadow"
+                >
+                    Retry
+                </button>
+                <button
+                    onClick={() => navigate('/admin-dashboard/students')} // Or home/dashboard
+                    className="mt-2 px-6 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100 transition duration-200"
+                >
+                    Go Back
+                </button>
+            </div>
+        </div>
+    );
+}
+
+return (
+    <div className="max-w-3xl mx-auto mt-10 p-8 bg-white rounded-xl shadow-2xl border border-gray-100 animate-fade-in">
+        <h2 className="text-3xl font-extrabold text-gray-800 mb-8 text-center flex items-center justify-center gap-3">
+            <FaMoneyBillWave className="text-blue-600" /> Add New Salary
+        </h2>
+
+        {/* Live region for accessibility announcements */}
+        <div aria-live="polite" className="sr-only">
+            {successMessage && `Success: ${successMessage}`}
+            {submitError && `Error: ${submitError}`}
+            {fetchError && `Error: ${fetchError}`}
+        </div>
+
+        {/* Success Message */}
+        {successMessage && (
+            <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-md mb-6 shadow-md flex items-center gap-2 animate-bounce-in" role="alert">
+                <FaCheckCircle className="text-green-500 text-xl" />
+                <span className="font-semibold">{successMessage}</span>
+            </div>
+        )}
+
+        {/* General Submission Error Message */}
+        {submitError && (
+            <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md mb-6 shadow-md flex items-center gap-2 animate-fade-in" role="alert">
+                <FaExclamationTriangle className="text-red-500 text-xl" />
+                <span className="font-semibold">Error:</span> {submitError}
+            </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6" noValidate>
+            {/* Department */}
+            <div>
+                <label htmlFor="departmentId" className="block text-sm font-medium text-gray-700 mb-1">
+                    <FaBuilding className="inline-block mr-2 text-gray-500" /> Department
+                </label>
+                <select
+                    id="departmentId"
+                    name="departmentId" // Changed name to match potential backend expectation
+                    onChange={handleDepartmentChange}
+                    value={salary.departmentId} // Controlled component
+                    className={`mt-1 block w-full border p-2 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-150 ${validationErrors.departmentId ? 'border-red-500' : 'border-gray-300'}`}
+                    required
+                    aria-invalid={validationErrors.departmentId ? "true" : "false"}
+                    aria-describedby="department-error"
+                    disabled={isSubmitting || isFetchingStudents}
+                    ref={departmentSelectRef}
+                >
+                    <option value="">Select Department</option>
+                    {departments.length > 0 ? (
+                        departments.map(dep => (
+                            <option key={dep._id} value={dep._id}>{dep.dep_name}</option>
+                        ))
+                    ) : (
+                        <option value="" disabled>No departments available</option>
+                    )}
+                </select>
+                {validationErrors.departmentId && (
+                    <p id="department-error" className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                        <FaExclamationTriangle className="text-red-500 text-xs" /> {validationErrors.departmentId}
+                    </p>
+                )}
+            </div>
+
+            {/* Student */}
+            <div>
+                <label htmlFor="studentId" className="block text-sm font-medium text-gray-700 mb-1">
+                    <FaUser className="inline-block mr-2 text-gray-500" /> Student
+                </label>
+                <div className="relative"> {/* For loading spinner */}
+                    <select
+                        id="studentId"
+                        name="studentId"
+                        onChange={handleChange}
+                        value={salary.studentId} // Controlled component
+                        className={`mt-1 block w-full border p-2 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-150 ${validationErrors.studentId ? 'border-red-500' : 'border-gray-300'}`}
+                        required
+                        aria-invalid={validationErrors.studentId ? "true" : "false"}
+                        aria-describedby="student-error"
+                        disabled={isSubmitting || !salary.departmentId || isFetchingStudents || students.length === 0}
+                    >
+                        <option value="">
+                            {isFetchingStudents ? "Loading Students..." :
+                                !salary.departmentId ? "Select Department First" :
+                                    "Select Student"}
+                        </option>
+                        {!isFetchingStudents && students.length > 0 && (
+                            students.map(stu => (
+                                <option key={stu._id} value={stu._id}>{stu.firstName} {stu.lastName} ({stu.studentId})</option>
+                            ))
+                        )}
+                        {!isFetchingStudents && salary.departmentId && students.length === 0 && (
+                            <option value="" disabled>No students in this department</option>
+                        )}
+                    </select>
+                    {isFetchingStudents && (
+                        <FaSpinner className="animate-spin absolute right-3 top-1/2 -translate-y-1/2 text-blue-500" />
+                    )}
+                </div>
+                {validationErrors.studentId && (
+                    <p id="student-error" className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                        <FaExclamationTriangle className="text-red-500 text-xs" /> {validationErrors.studentId}
+                    </p>
+                )}
+                {fetchError && salary.departmentId && fetchError.includes("No students found") && (
+                    <p className="text-yellow-600 text-sm mt-1 flex items-center gap-1">
+                        <FaInfoCircle className="text-yellow-500 text-xs" /> {fetchError}
+                    </p>
+                )}
+            </div>
+
+            {/* Basic Salary */}
+            <div>
+                <label htmlFor="basicSalary" className="block text-sm font-medium text-gray-700 mb-1">
+                    <FaDollarSign className="inline-block mr-2 text-gray-500" /> Basic Salary
+                </label>
+                <input
+                    type="number"
+                    id="basicSalary"
+                    name="basicSalary"
+                    onChange={handleChange}
+                    value={salary.basicSalary} // Controlled component
+                    className={`mt-1 block w-full border p-2 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-150 ${validationErrors.basicSalary ? 'border-red-500' : 'border-gray-300'}`}
+                    placeholder="e.g., 50000"
+                    required
+                    aria-invalid={validationErrors.basicSalary ? "true" : "false"}
+                    aria-describedby="basic-salary-error"
+                    disabled={isSubmitting}
+                />
+                {validationErrors.basicSalary && (
+                    <p id="basic-salary-error" className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                        <FaExclamationTriangle className="text-red-500 text-xs" /> {validationErrors.basicSalary}
+                    </p>
+                )}
+            </div>
+
+            {/* Allowances */}
+            <div>
+                <label htmlFor="allowances" className="block text-sm font-medium text-gray-700 mb-1">
+                    <FaPlusSquare className="inline-block mr-2 text-gray-500" /> Allowances
+                </label>
+                <input
+                    type="number"
+                    id="allowances"
+                    name="allowances"
+                    onChange={handleChange}
+                    value={salary.allowances} // Controlled component
+                    className={`mt-1 block w-full border p-2 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-150 ${validationErrors.allowances ? 'border-red-500' : 'border-gray-300'}`}
+                    placeholder="e.g., 10000"
+                    required
+                    aria-invalid={validationErrors.allowances ? "true" : "false"}
+                    aria-describedby="allowances-error"
+                    disabled={isSubmitting}
+                />
+                {validationErrors.allowances && (
+                    <p id="allowances-error" className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                        <FaExclamationTriangle className="text-red-500 text-xs" /> {validationErrors.allowances}
+                    </p>
+                )}
+            </div>
+
+            {/* Deductions */}
+            <div>
+                <label htmlFor="deductions" className="block text-sm font-medium text-gray-700 mb-1">
+                    <FaMinusCircle className="inline-block mr-2 text-gray-500" /> Deductions
+                </label>
+                <input
+                    type="number"
+                    id="deductions"
+                    name="deductions"
+                    onChange={handleChange}
+                    value={salary.deductions} // Controlled component
+                    className={`mt-1 block w-full border p-2 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-150 ${validationErrors.deductions ? 'border-red-500' : 'border-gray-300'}`}
+                    placeholder="e.g., 2000"
+                    required
+                    aria-invalid={validationErrors.deductions ? "true" : "false"}
+                    aria-describedby="deductions-error"
+                    disabled={isSubmitting}
+                />
+                {validationErrors.deductions && (
+                    <p id="deductions-error" className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                        <FaExclamationTriangle className="text-red-500 text-xs" /> {validationErrors.deductions}
+                    </p>
+                )}
+            </div>
+
+            {/* Pay Date */}
+            <div>
+                <label htmlFor="payDate" className="block text-sm font-medium text-gray-700 mb-1">
+                    <FaCalendarAlt className="inline-block mr-2 text-gray-500" /> Pay Date
+                </label>
+                <input
+                    type="date"
+                    id="payDate"
+                    name="payDate"
+                    onChange={handleChange}
+                    value={salary.payDate} // Controlled component
+                    className={`mt-1 block w-full border p-2 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-150 ${validationErrors.payDate ? 'border-red-500' : 'border-gray-300'}`}
+                    required
+                    aria-invalid={validationErrors.payDate ? "true" : "false"}
+                    aria-describedby="pay-date-error"
+                    disabled={isSubmitting}
+                />
+                {validationErrors.payDate && (
+                    <p id="pay-date-error" className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                        <FaExclamationTriangle className="text-red-500 text-xs" /> {validationErrors.payDate}
+                    </p>
+                )}
+            </div>
+
+            {/* Submit */}
+            <div className="col-span-1 md:col-span-2">
+                <button
+                    type="submit"
+                    className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-200 ease-in-out transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    disabled={isSubmitting || isLoadingInitial || isFetchingStudents}
+                >
+                    {isSubmitting ? (
+                        <>
+                            <FaSpinner className="animate-spin" /> Adding Salary...
+                        </>
+                    ) : (
+                        <>
+                            <FaPlusSquare /> Add Salary
+                        </>
+                    )}
+                </button>
+            </div>
+        </form>
+    </div>
+);
 };
 
-export default View;
+export default AddSalary;
