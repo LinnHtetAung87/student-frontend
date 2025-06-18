@@ -78,7 +78,7 @@ const List = () => {
         setLoading(true);
         setError(null);
         try {
-            const response = await axios.get('http://localhost:5000/api/student', {
+            const response = await axios.get('https://student-backend-navy.vercel.app/api/student', {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`
                 }
