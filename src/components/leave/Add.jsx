@@ -138,7 +138,7 @@ const AddLeaveRequest = () => {
       const leaveDataToSend = { ...leave, userId: user._id };
 
       const response = await axios.post(
-        `http://localhost:5000/api/leave/add`, leaveDataToSend,
+        `https://student-backend-navy.vercel.app/api/leave/add`, leaveDataToSend,
         {
           headers: {
             Authorization: `Bearer ${token}`,
