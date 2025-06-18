@@ -43,7 +43,7 @@ const Edit = () => {
             setIsLoadingInitialData(true);
             setError(null); // Clear previous errors
             try {
-                const response = await axios.get(`https://student-backend-navy.vercel.app/api/student/${id}`, {
+                const response = await axios.get(`https://student-backend-beryl.vercel.app/api/student/${id}`, {
                     headers: {
                         "Authorization": `Bearer ${localStorage.getItem('token')}`
                     }
@@ -97,7 +97,7 @@ const Edit = () => {
         }
 
         try {
-            const response = await axios.put(`https://student-backend-navy.vercel.app/api/student/${id}`, student, {
+            const response = await axios.put(`https://student-backend-beryl.vercel.app/api/student/${id}`, student, {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`
                 }

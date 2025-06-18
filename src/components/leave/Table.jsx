@@ -35,7 +35,7 @@ const Table = () => {
                 throw new Error("Authentication token not found. Please log in.");
             }
 
-            const response = await axios.get('https://student-backend-navy.vercel.app/api/leave', {
+            const response = await axios.get('https://student-backend-beryl.vercel.app/api/leave', {
                 headers: {
                     "Authorization": `Bearer ${token}`
                 }

@@ -12,7 +12,7 @@ const Detail = () => {
     useEffect(() => {
         const fetchLeave = async () => {
             try {
-                const response = await axios.get(`https://student-backend-navy.vercel.app/api/leave/detail/${id}`, {
+                const response = await axios.get(`https://student-backend-beryl.vercel.app/api/leave/detail/${id}`, {
                     headers: {
                         "Authorization": `Bearer ${localStorage.getItem('token')}`
                     }
@@ -35,7 +35,7 @@ const Detail = () => {
         setLoading(true);
         try {
             const response = await axios.put(
-                `https://student-backend-navy.vercel.app/api/leave/${id}`,
+                `https://student-backend-beryl.vercel.app/api/leave/${id}`,
                 { status },
                 {
                     headers: {

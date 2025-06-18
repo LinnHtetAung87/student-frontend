@@ -33,7 +33,7 @@ export const columns = [
       const confirm = window.confirm("Do You Want To Delete ???")
       if (confirm) {
         try {
-          const response = await axios.delete(`https://student-backend-navy.vercel.app/api/department/${id}`, {
+          const response = await axios.delete(`https://student-backend-beryl.vercel.app/api/department/${id}`, {
             headers: {
               "Authorization" : `Bearer ${localStorage.getItem('token')}`
             }

@@ -23,7 +23,7 @@ const EditDepartment = () => {
       setIsLoadingInitial(true);
       setFetchError(null); // Clear previous fetch errors
       try {
-        const response = await axios.get(`https://student-backend-navy.vercel.app/api/department/${id}`, {
+        const response = await axios.get(`https://student-backend-beryl.vercel.app/api/department/${id}`, {
           headers: {
             "Authorization": `Bearer ${localStorage.getItem('token')}`
           }
@@ -69,7 +69,7 @@ const EditDepartment = () => {
     }
 
     try {
-      const response = await axios.put(`https://student-backend-navy.vercel.app/api/department/${id}`, department, {
+      const response = await axios.put(`https://student-backend-beryl.vercel.app/api/department/${id}`, department, {
         headers: {
           "Authorization": `Bearer ${localStorage.getItem('token')}`
         }

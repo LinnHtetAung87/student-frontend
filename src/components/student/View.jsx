@@ -14,7 +14,7 @@ const View = () => {
             setLoading(true); // Start loading
             setStatusMessage(''); // Clear previous messages
             try {
-                const response = await axios.get(`https://student-backend-navy.vercel.app/api/student/${id}`, {
+                const response = await axios.get(`https://student-backend-beryl.vercel.app/api/student/${id}`, {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },

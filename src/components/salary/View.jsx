@@ -18,7 +18,7 @@ const View = () => {
         setLoading(true); // Set loading to true before fetching
         setError(null);   // Clear any previous errors
         try {
-            const response = await axios.get(`https://student-backend-navy.vercel.app/api/salary/${id}/${user.role}`, {
+            const response = await axios.get(`https://student-backend-beryl.vercel.app/api/salary/${id}/${user.role}`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
                 }

@@ -139,7 +139,7 @@ const AddSalary = () => {
                 deductions: parseFloat(salary.deductions),
             };
 
-            const response = await axios.post(`https://student-backend-navy.vercel.app/api/salary/add`, dataToSend, {
+            const response = await axios.post(`https://student-backend-beryl.vercel.app/api/salary/add`, dataToSend, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
                 }

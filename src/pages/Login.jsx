@@ -23,7 +23,7 @@ const Login = () => {
         // alert("Ok")
         try {
             const response = await axios.post(
-                "https://student-backend-navy.vercel.app/api/auth/login",
+                "https://student-backend-beryl.vercel.app/api/auth/login",
                 { email, password }
             );
             if (response.data.success) {
