@@ -93,7 +93,7 @@ const List = () => {
                     name: student.userId?.name ?? 'N/A',
                     studentId: student.studentId ?? 'N/A',
                     dob: student.dob ? new Date(student.dob).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A',
-                    profileImage: student.userId?.profileImage ? `https://student-backend-beryl.vercel.app/${student.userId.profileImage}` : '/default_avatar.png',
+                    profileImage: student.userId?.profileImage ? `http://localhost:5000/${student.userId.profileImage}` : '/default_avatar.png',
                 }));
                 setStudents(data);
             } else {
