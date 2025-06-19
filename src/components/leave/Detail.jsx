@@ -73,7 +73,7 @@ const Detail = () => {
                     <div className="flex flex-col md:flex-row gap-10 items-center md:items-start">
                         <div className="flex-shrink-0">
                             <img
-                                src={`http://localhost:5000/${leave.studentId.userId.profileImage}`}
+                                src={`https://student-backend-beryl.vercel.app/${leave.studentId.userId.profileImage}`}
                                 className="rounded-xl border w-64 h-64 object-cover shadow-md"
                                 alt="Profile"
                             />
