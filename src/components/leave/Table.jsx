@@ -36,7 +36,7 @@ const Table = () => {
                 throw new Error("Authentication token not found. Please log in.");
             }
 
-            const response = await axios.get('${API_BASE_URL}/api/leave', {
+            const response = await axios.get(`${API_BASE_URL}/api/leave`, {
                 headers: {
                     "Authorization": `Bearer ${token}`
                 }

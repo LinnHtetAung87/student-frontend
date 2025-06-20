@@ -79,7 +79,7 @@ const List = () => {
         setLoading(true);
         setError(null);
         try {
-            const response = await axios.get('${API_BASE_URL}/api/student', {
+            const response = await axios.get(`${API_BASE_URL}/api/student`, {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`
                 }

@@ -45,7 +45,7 @@ export const columns = [
 // Modified fetchDepartments to throw errors
 export const fetchDepartments = async () => {
   try {
-    const response = await axios.get('${API_BASE_URL}/api/department', {
+    const response = await axios.get(`${API_BASE_URL}/api/department`, {
       headers: {
         "Authorization": `Bearer ${localStorage.getItem('token')}`
       }

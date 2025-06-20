@@ -58,7 +58,7 @@ const AddDepartment = () => {
         }
 
         try {
-            const response = await axios.post('${API_BASE_URL}/api/department/add', department, {
+            const response = await axios.post(`${API_BASE_URL}/api/department/add`, department, {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`
                 }

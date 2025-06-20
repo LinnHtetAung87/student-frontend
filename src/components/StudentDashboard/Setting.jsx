@@ -74,7 +74,7 @@ const Setting = () => {
             if (!token) throw new Error("Authentication token not found. Please log in.");
 
             const response = await axios.put(
-                "${API_BASE_URL}/api/setting/change-password",
+                `${API_BASE_URL}/api/setting/change-password`,
                 setting,
                 { headers: { Authorization: `Bearer ${token}` } }
             );

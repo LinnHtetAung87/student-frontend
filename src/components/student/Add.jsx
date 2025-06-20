@@ -89,7 +89,7 @@ const Add = () => {
         });
 
         try {
-            const response = await axios.post('${API_BASE_URL}/api/student/add', dataToSend, {
+            const response = await axios.post(`${API_BASE_URL}/api/student/add`, dataToSend, {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`,
                     "Content-Type": "multipart/form-data" // Important for FormData

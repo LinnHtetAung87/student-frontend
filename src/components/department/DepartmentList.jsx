@@ -47,7 +47,7 @@ const DepartmentList = () => {
     setIsLoading(true);
     setError(null); // Clear previous errors
     try {
-      const response = await axios.get('${API_BASE_URL}/api/department', {
+      const response = await axios.get(`${API_BASE_URL}/api/department`, {
         headers: {
           "Authorization": `Bearer ${localStorage.getItem('token')}`
         }

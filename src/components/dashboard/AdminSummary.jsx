@@ -18,7 +18,7 @@ const AdminSummary = () => {
       setLoading(true);
       setError(null);
       try {
-        const response = await axios.get('${API_BASE_URL}/api/dashboard/summary', {
+        const response = await axios.get(`${API_BASE_URL}/api/dashboard/summary`, {
           headers: {
             "Authorization": `Bearer ${localStorage.getItem('token')}`
           }
