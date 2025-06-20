@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaSpinner, FaEye, FaEyeSlash } from 'react-icons/fa'; // Import spinner and eye icons
 
 
-
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -23,7 +23,7 @@ const Login = () => {
         // alert("Ok")
         try {
             const response = await axios.post(
-                "https://student-backend-beryl.vercel.app/api/auth/login",
+                "${API_BASE_URL}/api/auth/login",
                 { email, password }
             );
             if (response.data.success) {

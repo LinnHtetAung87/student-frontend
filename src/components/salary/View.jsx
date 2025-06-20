@@ -5,6 +5,7 @@ import DataTable from 'react-data-table-component';
 import { FaSearch, FaDollarSign, FaCalendarAlt } from 'react-icons/fa'; // Added icons
 import { useAuth } from '../../context/AuthContext';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const View = () => {
     const { id } = useParams();
     const [salaries, setSalaries] = useState([]);
@@ -18,7 +19,7 @@ const View = () => {
         setLoading(true); // Set loading to true before fetching
         setError(null);   // Clear any previous errors
         try {
-            const response = await axios.get(`https://student-backend-beryl.vercel.app/api/salary/${id}/${user.role}`, {
+            const response = await axios.get(`${API_BASE_URL}/api/salary/${id}/${user.role}`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
                 }

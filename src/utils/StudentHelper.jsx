@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 export const columns = [
   {
     name: 'S.No',
@@ -45,7 +45,7 @@ export const columns = [
 // Modified fetchDepartments to throw errors
 export const fetchDepartments = async () => {
   try {
-    const response = await axios.get('https://student-backend-beryl.vercel.app/api/department', {
+    const response = await axios.get('${API_BASE_URL}/api/department', {
       headers: {
         "Authorization": `Bearer ${localStorage.getItem('token')}`
       }
@@ -66,7 +66,7 @@ export const fetchDepartments = async () => {
 // Modified getStudents to throw errors
 export const getStudents = async (id) => {
   try {
-    const response = await axios.get(`https://student-backend-beryl.vercel.app/api/student/department/${id}`, {
+    const response = await axios.get(`${API_BASE_URL}/api/student/department/${id}`, {
       headers: {
         "Authorization": `Bearer ${localStorage.getItem('token')}`
       }

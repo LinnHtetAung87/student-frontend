@@ -8,6 +8,7 @@ import { FaPlus, FaSearch, FaUserGraduate, FaSpinner, FaExclamationTriangle, FaI
 // Assuming StudentButtons is correctly imported and provides the action buttons
 import { StudentButtons } from "../../utils/StudentHelper";
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const List = () => {
     const [students, setStudents] = useState([]);
     const [filteredStudents, setFilteredStudents] = useState([]);
@@ -78,7 +79,7 @@ const List = () => {
         setLoading(true);
         setError(null);
         try {
-            const response = await axios.get('https://student-backend-beryl.vercel.app/api/student', {
+            const response = await axios.get('${API_BASE_URL}/api/student', {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`
                 }

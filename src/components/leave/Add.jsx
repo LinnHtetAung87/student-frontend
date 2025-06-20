@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaCalendarAlt, FaPaperPlane, FaSpinner, FaExclamationTriangle, FaCheckCircle, FaInfoCircle, FaClipboardList } from 'react-icons/fa';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const AddLeaveRequest = () => {
   const { user, loading: authLoading } = useAuth(); // Renamed auth context's loading to authLoading
 
@@ -138,7 +139,7 @@ const AddLeaveRequest = () => {
       const leaveDataToSend = { ...leave, userId: user._id };
 
       const response = await axios.post(
-        `https://student-backend-beryl.vercel.app/api/leave/add`, leaveDataToSend,
+        `${API_BASE_URL}/api/leave/add`, leaveDataToSend,
         {
           headers: {
             Authorization: `Bearer ${token}`,

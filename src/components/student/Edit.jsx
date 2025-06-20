@@ -6,6 +6,7 @@ import { FaUserEdit, FaSpinner, FaExclamationTriangle, FaCheckCircle, FaBuilding
 // Assuming fetchDepartments is correctly imported from StudentHelper
 import { fetchDepartments } from '../../utils/StudentHelper';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const Edit = () => {
     const [student, setStudent] = useState({
         name: '',
@@ -43,7 +44,7 @@ const Edit = () => {
             setIsLoadingInitialData(true);
             setError(null); // Clear previous errors
             try {
-                const response = await axios.get(`https://student-backend-beryl.vercel.app/api/student/${id}`, {
+                const response = await axios.get(`${API_BASE_URL}/api/student/${id}`, {
                     headers: {
                         "Authorization": `Bearer ${localStorage.getItem('token')}`
                     }
@@ -97,7 +98,7 @@ const Edit = () => {
         }
 
         try {
-            const response = await axios.put(`https://student-backend-beryl.vercel.app/api/student/${id}`, student, {
+            const response = await axios.put(`${API_BASE_URL}/api/student/${id}`, student, {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`
                 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const Detail = () => {
     const { id } = useParams();
     const [leave, setLeave] = useState(null);
@@ -12,7 +13,7 @@ const Detail = () => {
     useEffect(() => {
         const fetchLeave = async () => {
             try {
-                const response = await axios.get(`https://student-backend-beryl.vercel.app/api/leave/detail/${id}`, {
+                const response = await axios.get(`${API_BASE_URL}/api/leave/detail/${id}`, {
                     headers: {
                         "Authorization": `Bearer ${localStorage.getItem('token')}`
                     }
@@ -35,7 +36,7 @@ const Detail = () => {
         setLoading(true);
         try {
             const response = await axios.put(
-                `https://student-backend-beryl.vercel.app/api/leave/${id}`,
+                `${API_BASE_URL}/api/leave/${id}`,
                 { status },
                 {
                     headers: {
@@ -73,7 +74,7 @@ const Detail = () => {
                     <div className="flex flex-col md:flex-row gap-10 items-center md:items-start">
                         <div className="flex-shrink-0">
                             <img
-                                src={`https://student-backend-beryl.vercel.app/${leave.studentId.userId.profileImage}`}
+                                src={`${API_BASE_URL}/${leave.studentId.userId.profileImage}`}
                                 className="rounded-xl border w-64 h-64 object-cover shadow-md"
                                 alt="Profile"
                             />

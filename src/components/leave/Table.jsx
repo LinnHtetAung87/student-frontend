@@ -4,6 +4,7 @@ import DataTable from 'react-data-table-component';
 import { FaSpinner, FaExclamationTriangle, FaSearch, FaFilter, FaCheckCircle, FaTimesCircle, FaClock, FaBuilding, FaUser, FaInfoCircle, FaCalendarAlt, FaStar } from 'react-icons/fa'; // Import more icons
 import { columns, LeaveButtons } from '../../utils/LeaveHelper'; // Ensure LeaveButtons and columns are imported
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const Table = () => {
     // State to hold all fetched leaves
     const [leaves, setLeaves] = useState([]);
@@ -35,7 +36,7 @@ const Table = () => {
                 throw new Error("Authentication token not found. Please log in.");
             }
 
-            const response = await axios.get('https://student-backend-beryl.vercel.app/api/leave', {
+            const response = await axios.get('${API_BASE_URL}/api/leave', {
                 headers: {
                     "Authorization": `Bearer ${token}`
                 }

@@ -6,6 +6,7 @@ import { FaUserCircle, FaUserPlus, FaSpinner, FaExclamationTriangle, FaCheckCirc
 // Assuming fetchDepartments is correctly imported from StudentHelper
 import { fetchDepartments } from '../../utils/StudentHelper';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const Add = () => {
     const [departments, setDepartments] = useState([]);
     const [formData, setFormData] = useState({
@@ -88,7 +89,7 @@ const Add = () => {
         });
 
         try {
-            const response = await axios.post('https://student-backend-beryl.vercel.app/api/student/add', dataToSend, {
+            const response = await axios.post('${API_BASE_URL}/api/student/add', dataToSend, {
                 headers: {
                     "Authorization": `Bearer ${localStorage.getItem('token')}`,
                     "Content-Type": "multipart/form-data" // Important for FormData

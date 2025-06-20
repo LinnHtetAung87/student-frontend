@@ -26,6 +26,7 @@ import { FaPlus, FaSearch, FaBuilding, FaSpinner, FaExclamationTriangle, FaInfoC
 
 import { columns, DepartmentButtons } from "../../utils/DepartmentHelper"; // Keep your existing import
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const DepartmentList = () => {
   const [departments, setDepartments] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -46,7 +47,7 @@ const DepartmentList = () => {
     setIsLoading(true);
     setError(null); // Clear previous errors
     try {
-      const response = await axios.get('https://student-backend-beryl.vercel.app/api/department', {
+      const response = await axios.get('${API_BASE_URL}/api/department', {
         headers: {
           "Authorization": `Bearer ${localStorage.getItem('token')}`
         }
@@ -82,7 +83,7 @@ const DepartmentList = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this department? This action cannot be undone.')) {
       try {
-        const response = await axios.delete(`https://student-backend-beryl.vercel.app/api/departments/${id}`, {
+        const response = await axios.delete(`${API_BASE_URL}/api/departments/${id}`, {
           headers: {
             "Authorization": `Bearer ${localStorage.getItem('token')}`
           }

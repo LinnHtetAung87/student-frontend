@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { FaUserGraduate, FaIdCard, FaEnvelope, FaBuilding, FaCalendarAlt, FaVenusMars, FaHeart, FaSpinner } from 'react-icons/fa'; // Import icons
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const View = () => {
     const { id } = useParams();
     const [student, setStudent] = useState(null);
@@ -14,7 +15,7 @@ const View = () => {
             setLoading(true); // Start loading
             setStatusMessage(''); // Clear previous messages
             try {
-                const response = await axios.get(`https://student-backend-beryl.vercel.app/api/student/${id}`, {
+                const response = await axios.get(`${API_BASE_URL}/api/student/${id}`, {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },
@@ -83,7 +84,7 @@ const View = () => {
                 <div className="flex flex-col lg:flex-row items-center gap-10">
                     <div className="relative flex-shrink-0">
                         <img
-                                src={student.userId?.profileImage ? `https://student-backend-beryl.vercel.app/${student.userId.profileImage}` : '/default_avatar.png'} // More robust fallback
+                                src={student.userId?.profileImage ? `${API_BASE_URL}/${student.userId.profileImage}` : '/default_avatar.png'} // More robust fallback
                             alt={`${student.userId?.name || 'Student'}'s profile`}
                             className="w-72 h-72 object-cover rounded-3xl border-4 border-blue-200 shadow-xl hover:shadow-2xl hover:scale-105 transition duration-300 transform"
                             onError={(e) => (e.target.src = '/default_avatar.png')} // Fallback if image fails to load

@@ -6,6 +6,7 @@ import { FaBuilding, FaUser, FaMoneyBillWave, FaDollarSign, FaMinusCircle, FaCal
 // Assuming these helper functions are in src/utils/StudentHelper.js
 import { fetchDepartments, getStudents } from '../../utils/StudentHelper';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const AddSalary = () => {
     const [salary, setSalary] = useState({
         studentId: '', // Changed from null to empty string for select default
@@ -139,7 +140,7 @@ const AddSalary = () => {
                 deductions: parseFloat(salary.deductions),
             };
 
-            const response = await axios.post(`https://student-backend-beryl.vercel.app/api/salary/add`, dataToSend, {
+            const response = await axios.post(`${API_BASE_URL}/api/salary/add`, dataToSend, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
                 }

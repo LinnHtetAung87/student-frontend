@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import axios from 'axios';
 import { FaLock, FaCheckCircle, FaExclamationTriangle, FaEye, FaEyeSlash } from 'react-icons/fa';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const Setting = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -73,7 +74,7 @@ const Setting = () => {
             if (!token) throw new Error("Authentication token not found. Please log in.");
 
             const response = await axios.put(
-                "https://student-backend-beryl.vercel.app/api/setting/change-password",
+                "${API_BASE_URL}/api/setting/change-password",
                 setting,
                 { headers: { Authorization: `Bearer ${token}` } }
             );

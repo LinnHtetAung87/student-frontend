@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { FaBuilding, FaInfoCircle, FaSpinner, FaExclamationTriangle, FaCheckCircle, FaSave, FaEdit } from 'react-icons/fa'; // Import relevant icons
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const EditDepartment = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ const EditDepartment = () => {
       setIsLoadingInitial(true);
       setFetchError(null); // Clear previous fetch errors
       try {
-        const response = await axios.get(`https://student-backend-beryl.vercel.app/api/department/${id}`, {
+        const response = await axios.get(`${API_BASE_URL}/api/department/${id}`, {
           headers: {
             "Authorization": `Bearer ${localStorage.getItem('token')}`
           }
@@ -69,7 +70,7 @@ const EditDepartment = () => {
     }
 
     try {
-      const response = await axios.put(`https://student-backend-beryl.vercel.app/api/department/${id}`, department, {
+      const response = await axios.put(`${API_BASE_URL}/api/department/${id}`, department, {
         headers: {
           "Authorization": `Bearer ${localStorage.getItem('token')}`
         }

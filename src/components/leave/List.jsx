@@ -4,6 +4,7 @@ import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import { useAuth } from '../../context/AuthContext';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const List = () => {
     const { user } = useAuth();
     const [leaves, setLeaves] = useState(null);
@@ -14,7 +15,7 @@ const List = () => {
     const fetchLeaves = async () => {
         setLoading(true);
         try {
-            const response = await axios.get(`https://student-backend-beryl.vercel.app/api/leave/${id}/${user.role}`, {
+            const response = await axios.get(`${API_BASE_URL}/api/leave/${id}/${user.role}`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`,
                 },

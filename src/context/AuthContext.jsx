@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import axios from 'axios';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const userContext = createContext()
 const AuthContext = ({ children }) => {
     const [user, setUser] = useState(null)
@@ -11,7 +12,7 @@ const AuthContext = ({ children }) => {
             try {
                 const token = localStorage.getItem('token')
                 if (token) {
-                    const response = await axios.get('https://student-backend-beryl.vercel.app/api/auth/verify', {
+                    const response = await axios.get('${API_BASE_URL}/api/auth/verify', {
                         headers: {
                             "Authorization": `Bearer ${token}`
                         }

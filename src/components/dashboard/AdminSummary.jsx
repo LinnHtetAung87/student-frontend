@@ -7,6 +7,7 @@ import {
   FaExclamationTriangle, FaInfoCircle // Ensure these are imported
 } from 'react-icons/fa';
 
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const AdminSummary = () => {
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,7 @@ const AdminSummary = () => {
       setLoading(true);
       setError(null);
       try {
-        const response = await axios.get('https://student-backend-beryl.vercel.app/api/dashboard/summary', {
+        const response = await axios.get('${API_BASE_URL}/api/dashboard/summary', {
           headers: {
             "Authorization": `Bearer ${localStorage.getItem('token')}`
           }
