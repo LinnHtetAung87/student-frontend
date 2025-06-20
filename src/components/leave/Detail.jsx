@@ -74,10 +74,12 @@ const Detail = () => {
                     <div className="flex flex-col md:flex-row gap-10 items-center md:items-start">
                         <div className="flex-shrink-0">
                             <img
-                                src={`${API_BASE_URL}/${leave.studentId.userId.profileImage}`}
+                                src={leave.studentId.userId.profileImage || "/default_avatar.png"}
+                                onError={(e) => (e.target.src = "/default_avatar.png")}
                                 className="rounded-xl border w-64 h-64 object-cover shadow-md"
                                 alt="Profile"
                             />
+
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-gray-700 w-full">

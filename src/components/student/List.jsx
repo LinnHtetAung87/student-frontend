@@ -94,7 +94,7 @@ const List = () => {
                     name: student.userId?.name ?? 'N/A',
                     studentId: student.studentId ?? 'N/A',
                     dob: student.dob ? new Date(student.dob).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A',
-                    profileImage: student.userId?.profileImage ? `${API_BASE_URL}/${student.userId.profileImage}` : '/default_avatar.png',
+                    profileImage: student.userId?.profileImage ? student.userId.profileImage : '/default_avatar.png',
                 }));
                 setStudents(data);
             } else {
