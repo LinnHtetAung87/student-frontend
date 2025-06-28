@@ -44,7 +44,7 @@ const Table = () => {
 
             if (response.data.success) {
                 let sno = 1;
-                const data = response.data.leaves.map((leave) => {
+                const data = response.data.leaves.filter((leave) => leave.studentId).map((leave) => {
                     const startDate = new Date(leave.startDate);
                     const endDate = new Date(leave.endDate);
                     // Calculate days correctly including both start and end dates
