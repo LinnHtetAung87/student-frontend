@@ -16,8 +16,7 @@ const AuthContext = ({ children }) => {
                         headers: {
                             "Authorization": `Bearer ${token}`
                         }
-                    });
-                                        
+                    });                 
                 console.log(response);
                 if (response.data.success) {
                     setUser(response.data.user)                   
@@ -51,5 +50,4 @@ const AuthContext = ({ children }) => {
   );
 };
 export const useAuth = () => useContext(userContext);
-
 export default AuthContext
