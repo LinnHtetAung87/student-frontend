@@ -41,7 +41,6 @@ export const columns = [
   }
 ];
 
-
 // Modified fetchDepartments to throw errors
 export const fetchDepartments = async () => {
   try {
@@ -84,11 +83,8 @@ export const getStudents = async (id) => {
   }
 };
 
-
-
 export const StudentButtons = ({ Id }) => {
   const navigate = useNavigate()
-
 
   return (
     <div className="flex items-center justify-center space-x-3">
