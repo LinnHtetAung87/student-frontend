@@ -29,9 +29,6 @@ import Table from './components/leave/Table.jsx';
 import Setting from './components/StudentDashboard/Setting.jsx';
 import Detail from './components/leave/Detail.jsx';
 
-
-
-
 function App() {
 
   return (
@@ -41,7 +38,7 @@ function App() {
         <Route path="/" element={
           <Navigate to="/admin-dashboard" />
         }></Route>
-
+        
         <Route path="/" element={
           <Navigate to="/student-dashboard" />
         }></Route>
@@ -77,9 +74,7 @@ function App() {
           <Route path="/admin-dashboard/leaves/:id" element={<Detail />} />
           <Route path="/admin-dashboard/students/leaves/:id" element={<LeaveList />} />
           <Route path="/admin-dashboard/settings" element={<Setting />} />
-          
         </Route>
-
 
         <Route path="/student-dashboard" element={
           <PrivateRoutes>
@@ -94,12 +89,9 @@ function App() {
         <Route path="/student-dashboard/add-leaves" element={<AddLeave />}></Route>
         <Route path="/student-dashboard/salary/:id" element={<ViewSalary />}></Route>
         <Route path="/student-dashboard/settings" element={<Setting />}></Route>
-
         </Route>
-
       </Routes>
-    </BrowserRouter>
-      
+    </BrowserRouter> 
   )
 }
 
