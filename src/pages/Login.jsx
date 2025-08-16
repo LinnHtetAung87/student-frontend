@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { FaSpinner, FaEye, FaEyeSlash } from 'react-icons/fa'; // Import spinner and eye icons
 
-
 const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -14,8 +13,6 @@ const Login = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false); // New loading state for form submission
     const [showPassword, setShowPassword] = useState(false); // State for password visibility
-
-
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError(null); // Clear previous errors
@@ -60,7 +57,6 @@ const Login = () => {
                         <span className="block sm:inline">{error}</span>
                     </div>
                 )}
-
                 <form onSubmit={handleSubmit} className='space-y-4'>
                     <div>
                         <label htmlFor="email" className='block text-sm font-medium text-gray-700 mb-1'>Email</label>
