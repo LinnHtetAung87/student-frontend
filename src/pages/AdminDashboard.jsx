@@ -17,7 +17,6 @@ const AdminDashboard = () => {
                 navigate('/login', { replace: true }); // Use replace to prevent going back to dashboard via browser back button
             } else if (user.role !== 'admin') {
                 // If logged in but not an admin, redirect to a different dashboard or unauthorized page
-                // You might have a generic dashboard like '/dashboard' or a specific '/student-dashboard'
                 console.warn(`User ${user.name} with role '${user.role}' tried to access Admin Dashboard.`);
                 navigate('/dashboard', { replace: true }); // Or '/student-dashboard', '/unauthorized'
             }
@@ -38,7 +37,6 @@ const AdminDashboard = () => {
     }
 
     // If loading is false and user is null or not admin, the useEffect will handle redirection.
-    // If we reach here, it means loading is false AND user is an admin.
     return (
         <div className='flex'>
             <AdminSidebar />
