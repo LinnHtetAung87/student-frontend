@@ -41,9 +41,7 @@ const StudentDashboard = () => {
             </div>
         );
     }
-
     // If loading is false and user is null or not student, the useEffect will handle redirection.
-    // If we reach here, it means loading is false AND user is a student.
     return (
         <div className='flex'>
             <Sidebar /> {/* This is the Student-specific Sidebar */}
