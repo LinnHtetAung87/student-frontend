@@ -24,12 +24,14 @@ const List = () => {
                 console.log('Fetched Leaves:', response.data);
                 setLeaves(response.data.leaves);
             }
+            
         } catch (error) {
             if (error.response && !error.response.data.success) {
                 alert(error.response.data.message || 'An error occurred while fetching leaves.');
             } else {
                 alert('Network error or unexpected issue.');
             }
+            
         } finally {
             setLoading(false);
         }
