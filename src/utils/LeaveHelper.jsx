@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
 
-
 export const columns = [
     {
         name: 'S.No',
@@ -52,13 +51,11 @@ export const columns = [
     }
 ];
 
-
 export const LeaveButtons = ({ Id }) => {
     const navigate = useNavigate();
     const handleView = (id) => {
         navigate(`/admin-dashboard/leaves/${id}`);
     };
-
     return (
         <button 
          className='px-4 py-1 bg-teal-500 rounded text-white hover:bg-teal-600' 
