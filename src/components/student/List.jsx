@@ -18,6 +18,40 @@ const List = () => {
     const [departmentFilter, setDepartmentFilter] = useState('');
     const [error, setError] = useState(null);
 
+    // --- Data Fetching Logic ---
+    const fetchStudents = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const response = await axios.get(`${API_BASE_URL}/api/student`, {
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`
+                }
+            });
+
+            if (response.data.success) {
+                let sno = 1;
+                const data = response.data.students.map((student) => ({
+                    _id: student._id,
+                    sno: sno++,
+                    dep_name: student.department?.dep_name ?? 'N/A',
+                    name: student.userId?.name ?? 'N/A',
+                    email: student.userId?.email ?? 'N/A',
+                    studentId: student.studentId ?? 'N/A',
+                    dob: student.dob ? new Date(student.dob).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A',
+                    profileImage: student.userId?.profileImage ? student.userId.profileImage : '/default_avatar.svg',
+                }));
+                setStudents(data);
+            } else {
+                setError(response.data.error || "Failed to fetch student data.");
+            }
+        } catch (err) {
+            setError(getApiErrorMessage(err, "An unexpected error occurred while fetching student data."));
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     // Memoize the columns to prevent unnecessary re-renders of DataTable
     // and to include our custom profile image rendering.
     const columns = useMemo(() => [
@@ -81,40 +115,6 @@ const List = () => {
             width: '180px',
         },
     ], [fetchStudents]);
-
-    // --- Data Fetching Logic ---
-    const fetchStudents = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const response = await axios.get(`${API_BASE_URL}/api/student`, {
-                headers: {
-                    "Authorization": `Bearer ${getToken()}`
-                }
-            });
-
-            if (response.data.success) {
-                let sno = 1;
-                const data = response.data.students.map((student) => ({
-                    _id: student._id,
-                    sno: sno++,
-                    dep_name: student.department?.dep_name ?? 'N/A',
-                    name: student.userId?.name ?? 'N/A',
-                    email: student.userId?.email ?? 'N/A',
-                    studentId: student.studentId ?? 'N/A',
-                    dob: student.dob ? new Date(student.dob).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A',
-                    profileImage: student.userId?.profileImage ? student.userId.profileImage : '/default_avatar.svg',
-                }));
-                setStudents(data);
-            } else {
-                setError(response.data.error || "Failed to fetch student data.");
-            }
-        } catch (err) {
-            setError(getApiErrorMessage(err, "An unexpected error occurred while fetching student data."));
-        } finally {
-            setLoading(false);
-        }
-    }, []);
 
     useEffect(() => {
         fetchStudents();
