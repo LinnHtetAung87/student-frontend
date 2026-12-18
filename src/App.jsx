@@ -1,4 +1,5 @@
-import React, { Suspense, lazy } from 'react'
+import React, { Suspense } from 'react'
+import lazy from './utils/lazyWithRetry'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { FaSpinner } from 'react-icons/fa'
 import PrivateRoutes from './utils/PrivateRoutes';

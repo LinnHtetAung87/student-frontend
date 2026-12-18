@@ -1,9 +1,10 @@
 import React from 'react';
+import { isChunkLoadError, reloadOnceForFreshChunks } from '../utils/lazyWithRetry';
 
 class ErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
-  componentDidCatch(error) { console.error('UI error:', error); }
+  componentDidCatch(error) { console.error('UI error:', error); if (isChunkLoadError(error)) reloadOnceForFreshChunks(); }
   render() {
     if (this.state.error) {
       return (
