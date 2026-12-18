@@ -41,14 +41,6 @@ const SummaryAreaChartComponent = ({ summary }) => {
     // Define the labels for the x-axis
     const labels = ['Students', 'Approved Leaves', 'Pending Leaves', 'Rejected Leaves'];
 
-    // Dataset 1: Represents the baseline or one set of values
-    const dataValues1 = [
-        totalStudents,
-        leaveSummary.approved || 0,
-        (leaveSummary.approved || 0) + (leaveSummary.pending || 0), // Cumulative for pending
-        (leaveSummary.approved || 0) + (leaveSummary.pending || 0) + (leaveSummary.rejected || 0) // Cumulative for rejected
-    ];
-
     const chartDataForArea = {
         labels: labels,
         datasets: [

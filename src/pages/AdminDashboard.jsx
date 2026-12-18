@@ -1,31 +1,26 @@
-import React, { useEffect } from 'react';
-import { useAuth } from '../context/AuthContext'; // Corrected path based on previous examples
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import AdminSidebar from '../components/dashboard/AdminSidebar';
 import Navbar from '../components/dashboard/Navbar';
-import { Outlet, useNavigate } from 'react-router-dom'; // Import useNavigate
-import { FaSpinner } from 'react-icons/fa'; // For the loading spinner
+import { Outlet, useNavigate } from 'react-router-dom';
+import { FaSpinner } from 'react-icons/fa';
 
 const AdminDashboard = () => {
-    const { user, loading } = useAuth(); // Destructure user and loading state
-    const navigate = useNavigate(); // Initialize useNavigate hook
+    const { user, loading } = useAuth();
+    const navigate = useNavigate();
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
     useEffect(() => {
-        // This effect runs whenever 'user' or 'loading' changes
-        if (!loading) { // Only act once authentication status is determined
+        if (!loading) {
             if (!user) {
-                // If not logged in, redirect to login page
-                navigate('/login', { replace: true }); // Use replace to prevent going back to dashboard via browser back button
+                navigate('/login', { replace: true });
             } else if (user.role !== 'admin') {
-                // If logged in but not an admin, redirect to a different dashboard or unauthorized page
-                console.warn(`User ${user.name} with role '${user.role}' tried to access Admin Dashboard.`);
-                navigate('/dashboard', { replace: true }); // Or '/student-dashboard', '/unauthorized'
+                navigate('/student-dashboard', { replace: true });
             }
         }
-    }, [user, loading, navigate]); // Dependencies for the useEffect hook
+    }, [user, loading, navigate]);
 
-    // Render different content based on loading and user status
     if (loading) {
-        // Show a full-page loading spinner while authentication is in progress
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-900 text-white">
                 <div className="flex flex-col items-center">
@@ -36,14 +31,20 @@ const AdminDashboard = () => {
         );
     }
 
-    // If loading is false and user is null or not admin, the useEffect will handle redirection.
     return (
         <div className='flex'>
-            <AdminSidebar />
-            <div className='flex-1 ml-64 bg-gray-100 min-h-screen flex flex-col'> {/* Use min-h-screen and flex-col for better layout */}
-                <Navbar />
-                <div className="p-6 flex-grow"> {/* Added padding and flex-grow for Outlet content */}
-                    <Outlet /> {/* This renders the nested routes */}
+            <AdminSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+            {sidebarOpen && (
+                <div
+                    className="fixed inset-0 bg-black/50 z-40 md:hidden"
+                    onClick={() => setSidebarOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
+            <div className='flex-1 min-w-0 md:ml-64 bg-gray-100 min-h-screen flex flex-col'>
+                <Navbar onMenuClick={() => setSidebarOpen(true)} />
+                <div className="p-4 sm:p-6 flex-grow">
+                    <Outlet />
                 </div>
             </div>
         </div>

@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { FaUserGraduate, FaIdCard, FaEnvelope, FaBuilding, FaCalendarAlt, FaVenusMars, FaHeart, FaSpinner } from 'react-icons/fa'; // Import icons
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const View = () => {
     const { id } = useParams();
     const [student, setStudent] = useState(null);
@@ -17,7 +17,7 @@ const View = () => {
             try {
                 const response = await axios.get(`${API_BASE_URL}/api/student/${id}`, {
                     headers: {
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        Authorization: `Bearer ${getToken()}`,
                     },
                 });
 
@@ -42,16 +42,13 @@ const View = () => {
     // Helper function to format date
     const formatDate = (dateString) => {
         if (!dateString) return 'Not Provided';
-        try {
-            return new Date(dateString).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long', // Full month name
-                day: 'numeric',
-            });
-        } catch (e) {
-            console.error("Invalid date string for DOB:", dateString);
-            return 'Invalid Date';
-        }
+        const date = new Date(dateString);
+        if (Number.isNaN(date.getTime())) return 'Invalid Date';
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
     };
 
     // Helper function to capitalize text, safely handling null/undefined
@@ -84,10 +81,10 @@ const View = () => {
                 <div className="flex flex-col lg:flex-row items-center gap-10">
                     <div className="relative flex-shrink-0">
                         <img
-                                src={student.userId?.profileImage ? student.userId.profileImage : '/default_avatar.png'} // More robust fallback
+                                src={student.userId?.profileImage ? student.userId.profileImage : '/default_avatar.svg'} // More robust fallback
                             alt={`${student.userId?.name || 'Student'}'s profile`}
-                            className="w-72 h-72 object-cover rounded-3xl border-4 border-blue-200 shadow-xl hover:shadow-2xl hover:scale-105 transition duration-300 transform"
-                            onError={(e) => (e.target.src = '/default_avatar.png')} // Fallback if image fails to load
+                            className="w-56 h-56 sm:w-72 sm:h-72 object-cover rounded-3xl border-4 border-blue-200 shadow-xl hover:shadow-2xl hover:scale-105 transition duration-300 transform"
+                            onError={(e) => { if (!e.target.src.endsWith('/default_avatar.svg')) e.target.src = '/default_avatar.svg'; }} // Fallback if image fails to load
                         />
                         <div className="absolute bottom-4 right-4 bg-blue-100 text-blue-800 text-base font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
                             <FaIdCard className="text-lg" /> ID: {student.studentId || 'N/A'}

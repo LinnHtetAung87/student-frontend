@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from './api';
 export const columns = [
   {
     name: 'S.No',
@@ -46,7 +46,7 @@ export const fetchDepartments = async () => {
   try {
     const response = await axios.get(`${API_BASE_URL}/api/department`, {
       headers: {
-        "Authorization": `Bearer ${localStorage.getItem('token')}`
+        "Authorization": `Bearer ${getToken()}`
       }
     });
     if (response.data.success) {
@@ -67,7 +67,7 @@ export const getStudents = async (id) => {
   try {
     const response = await axios.get(`${API_BASE_URL}/api/student/department/${id}`, {
       headers: {
-        "Authorization": `Bearer ${localStorage.getItem('token')}`
+        "Authorization": `Bearer ${getToken()}`
       }
     });
     if (response.data.success) {

@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaCalendarAlt, FaPaperPlane, FaSpinner, FaExclamationTriangle, FaCheckCircle, FaInfoCircle, FaClipboardList } from 'react-icons/fa';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const AddLeaveRequest = () => {
   const { user, loading: authLoading } = useAuth(); // Renamed auth context's loading to authLoading
 
@@ -131,7 +131,7 @@ const AddLeaveRequest = () => {
     setShowFullScreenLoading(true); // Start full-screen loading
 
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       if (!token) {
         throw new Error("Authentication token not found. Please log in again.");
       }

@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const Detail = () => {
     const { id } = useParams();
     const [leave, setLeave] = useState(null);
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
+    const [fetching, setFetching] = useState(true);
+    const [fetchError, setFetchError] = useState('');
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -15,18 +17,18 @@ const Detail = () => {
             try {
                 const response = await axios.get(`${API_BASE_URL}/api/leave/detail/${id}`, {
                     headers: {
-                        "Authorization": `Bearer ${localStorage.getItem('token')}`
+                        "Authorization": `Bearer ${getToken()}`
                     }
                 });
                 if (response.data.success) {
                     setLeave(response.data.leave);
+                } else {
+                    setFetchError(response.data.error || response.data.message || 'Leave request not found.');
                 }
             } catch (error) {
-                if (error.response && !error.response.data.success) {
-                    setMessage(error.response.data.error);
-                } else {
-                    setMessage("Server Error. Please try again later.");
-                }
+                setFetchError(error.response?.data?.error || error.response?.data?.message || "Server Error. Please try again later.");
+            } finally {
+                setFetching(false);
             }
         };
         fetchLeave();
@@ -40,7 +42,7 @@ const Detail = () => {
                 { status },
                 {
                     headers: {
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        Authorization: `Bearer ${getToken()}`,
                     },
                 }
             );
@@ -49,11 +51,7 @@ const Detail = () => {
                 setTimeout(() => navigate('/admin-dashboard/leaves'), 1500);
             }
         } catch (error) {
-            if (error.response && !error.response.data.success) {
-                setMessage(error.response.data.error);
-            } else {
-                setMessage("Something went wrong while updating the status.");
-            }
+            setMessage(error.response?.data?.error || error.response?.data?.message || "Something went wrong while updating the status.");
         } finally {
             setLoading(false);
         }
@@ -74,20 +72,20 @@ const Detail = () => {
                     <div className="flex flex-col md:flex-row gap-10 items-center md:items-start">
                         <div className="flex-shrink-0">
                             <img
-                                src={leave.studentId.userId.profileImage || "/default_avatar.png"}
-                                onError={(e) => (e.target.src = "/default_avatar.png")}
-                                className="rounded-xl border w-64 h-64 object-cover shadow-md"
+                                src={leave.studentId?.userId?.profileImage || "/default_avatar.svg"}
+                                onError={(e) => { if (!e.target.src.endsWith("/default_avatar.svg")) e.target.src = "/default_avatar.svg"; }}
+                                className="rounded-xl border w-48 h-48 sm:w-64 sm:h-64 object-cover shadow-md"
                                 alt="Profile"
                             />
 
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-gray-700 w-full">
-                            <Field label="Name" value={leave.studentId.userId.name} />
-                            <Field label="Student ID" value={leave.studentId.studentId} />
+                            <Field label="Name" value={leave.studentId?.userId?.name || 'N/A'} />
+                            <Field label="Student ID" value={leave.studentId?.studentId || 'N/A'} />
                             <Field label="Leave Type" value={leave.leaveType} />
                             <Field label="Reason" value={leave.reason} />
-                            <Field label="Department" value={leave.studentId.department?.dep_name} />
+                            <Field label="Department" value={leave.studentId?.department?.dep_name || 'N/A'} />
                             <Field label="Start Date" value={new Date(leave.startDate).toLocaleDateString()} />
                             <Field label="End Date" value={new Date(leave.endDate).toLocaleDateString()} />
 
@@ -117,8 +115,18 @@ const Detail = () => {
                         </div>
                     </div>
                 </div>
-            ) : (
+            ) : fetching ? (
                 <div className="text-center mt-10 text-gray-500 text-lg font-medium">Loading Leave data...</div>
+            ) : (
+                <div className="max-w-xl mx-auto mt-12 bg-red-100 border-l-4 border-red-500 text-red-700 p-6 rounded-md shadow text-center">
+                    <p className="font-semibold mb-3">{fetchError || 'Leave request not found.'}</p>
+                    <button
+                        onClick={() => navigate('/admin-dashboard/leaves')}
+                        className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                    >
+                        Back to Leave Requests
+                    </button>
+                </div>
             )}
         </>
     );

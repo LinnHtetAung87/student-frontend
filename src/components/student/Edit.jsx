@@ -6,7 +6,7 @@ import { FaUserEdit, FaSpinner, FaExclamationTriangle, FaCheckCircle, FaBuilding
 // Assuming fetchDepartments is correctly imported from StudentHelper
 import { fetchDepartments } from '../../utils/StudentHelper';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const Edit = () => {
     const [student, setStudent] = useState({
         name: '',
@@ -46,7 +46,7 @@ const Edit = () => {
             try {
                 const response = await axios.get(`${API_BASE_URL}/api/student/${id}`, {
                     headers: {
-                        "Authorization": `Bearer ${localStorage.getItem('token')}`
+                        "Authorization": `Bearer ${getToken()}`
                     }
                 });
 
@@ -91,8 +91,13 @@ const Edit = () => {
         setSuccessMessage(null); // Clear previous success messages
 
         // Basic validation (can be enhanced)
-        if (!student.name || !student.maritalStatus || !student.department) {
+        if (!student.name.trim() || !student.maritalStatus || !student.department) {
             setError("Please fill in all required fields (Name, Marital Status, Department).");
+            setIsSubmitting(false);
+            return;
+        }
+        if (student.salary !== '' && (isNaN(Number(student.salary)) || Number(student.salary) < 0)) {
+            setError("Salary must be a non-negative number.");
             setIsSubmitting(false);
             return;
         }
@@ -100,7 +105,7 @@ const Edit = () => {
         try {
             const response = await axios.put(`${API_BASE_URL}/api/student/${id}`, student, {
                 headers: {
-                    "Authorization": `Bearer ${localStorage.getItem('token')}`
+                    "Authorization": `Bearer ${getToken()}`
                 }
             });
 

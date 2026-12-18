@@ -5,7 +5,8 @@ import DataTable from 'react-data-table-component';
 import { FaSearch, FaDollarSign, FaCalendarAlt } from 'react-icons/fa'; // Added icons
 import { useAuth } from '../../context/AuthContext';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
+import { getApiErrorMessage } from '../../utils/helpers';
 const View = () => {
     const { id } = useParams();
     const [salaries, setSalaries] = useState([]);
@@ -19,34 +20,29 @@ const View = () => {
         setLoading(true); // Set loading to true before fetching
         setError(null);   // Clear any previous errors
         try {
-            const response = await axios.get(`${API_BASE_URL}/api/salary/${id}/${user.role}`, {
+            const response = await axios.get(`${API_BASE_URL}/api/salary/${id}/${user?.role || 'student'}`, {
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    Authorization: `Bearer ${getToken()}`,
                 }
             });
             if (response.data.success) {
-                setSalaries(response.data.salary);
+                setSalaries(response.data.salary || []);
                 // No need to set filteredSalaries here, useEffect will handle it
             } else {
                 // If API returns success:false, display its message
-                setError(response.data.message || "Failed to fetch salary data.");
+                setError(response.data.error || response.data.message || "Failed to fetch salary data.");
             }
         } catch (err) {
-            console.error("Error fetching salary data:", err);
-            // More robust error handling
-            if (err.response && err.response.data && err.response.data.message) {
-                setError(err.response.data.message);
-            } else {
-                setError("An unexpected error occurred while fetching salary data.");
-            }
+            setError(getApiErrorMessage(err, "An unexpected error occurred while fetching salary data."));
         } finally {
             setLoading(false); // Set loading to false after fetch completes
         }
     };
 
     useEffect(() => {
-        fetchSalaries();
-    }, [id]); // Depend on 'id' so data refetches if ID in URL changes
+        if (user) fetchSalaries();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id, user]);
 
     useEffect(() => {
         const lowerCaseSearch = search.toLowerCase();
@@ -125,7 +121,7 @@ const View = () => {
     ];
 
     return (
-        <div className="p-6 max-w-6xl mx-auto">
+        <div className="p-2 sm:p-6 max-w-6xl mx-auto">
             <div className="bg-white shadow-xl rounded-lg p-6 border border-gray-200">
                 <h2 className="text-3xl font-extrabold text-center mb-6 text-gray-800 flex items-center justify-center gap-3">
                     <FaDollarSign className="text-green-500" /> Salary History
@@ -148,6 +144,20 @@ const View = () => {
 
                 {!loading && !error && (
                     <>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                            <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 text-center">
+                                <p className="text-sm text-gray-500">Salary Records</p>
+                                <p className="text-2xl font-bold text-teal-700">{filteredSalaries.length}</p>
+                            </div>
+                            <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                                <p className="text-sm text-gray-500">Total Net Salary</p>
+                                <p className="text-2xl font-bold text-green-700">{formatCurrency(filteredSalaries.reduce((sum, s) => sum + (parseFloat(s.netSalary) || 0), 0))}</p>
+                            </div>
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                                <p className="text-sm text-gray-500">Average Net Salary</p>
+                                <p className="text-2xl font-bold text-blue-700">{formatCurrency(filteredSalaries.length ? filteredSalaries.reduce((sum, s) => sum + (parseFloat(s.netSalary) || 0), 0) / filteredSalaries.length : 0)}</p>
+                            </div>
+                        </div>
                         <div className="flex items-center mb-4 relative w-full sm:w-1/2 lg:w-1/3">
                             <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                             <input

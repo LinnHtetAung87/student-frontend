@@ -1,107 +1,121 @@
-import { BrowserRouter, Routes, Route, Navigate} from 'react-router-dom'
-import Login from "./pages/Login";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import AdminDashboard from './pages/AdminDashboard';
-import StudentDashboard from './pages/StudentDashboard';
+import React, { Suspense, lazy } from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { FaSpinner } from 'react-icons/fa'
 import PrivateRoutes from './utils/PrivateRoutes';
 import RoleBaseRoutes from './utils/RoleBaseRoutes';
-import AdminSummary from './components/dashboard/AdminSummary';
-import DepartmentList from './components/department/DepartmentList.jsx';
-import AddDepartment from './components/department/AddDepartment.jsx';
-import EditDepartment from './components/department/EditDepartment.jsx';
 
-//Studet Route
-import List from './components/student/List.jsx';
-import Add from './components/student/Add.jsx';
-import View from './components/student/View.jsx';
-import Edit from './components/student/Edit.jsx';
+// Route-level code splitting: each page loads on demand instead of one big bundle.
+const Login = lazy(() => import("./pages/Login"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
+const AdminSummary = lazy(() => import('./components/dashboard/AdminSummary'));
+const DepartmentList = lazy(() => import('./components/department/DepartmentList.jsx'));
+const AddDepartment = lazy(() => import('./components/department/AddDepartment.jsx'));
+const EditDepartment = lazy(() => import('./components/department/EditDepartment.jsx'));
 
-//Salary
-import AddSalary from './components/salary/Add.jsx'
-import ViewSalary from './components/salary/View.jsx'
-import Summary from './components/StudentDashboard/Summary.jsx';
+// Student routes
+const List = lazy(() => import('./components/student/List.jsx'));
+const Add = lazy(() => import('./components/student/Add.jsx'));
+const View = lazy(() => import('./components/student/View.jsx'));
+const Edit = lazy(() => import('./components/student/Edit.jsx'));
+
+// Salary
+const AddSalary = lazy(() => import('./components/salary/Add.jsx'));
+const ViewSalary = lazy(() => import('./components/salary/View.jsx'));
+const Summary = lazy(() => import('./components/StudentDashboard/Summary.jsx'));
 
 // Leave
-import LeaveList from './components/leave/List.jsx'
-import AddLeave from './components/leave/Add.jsx'
-import Table from './components/leave/Table.jsx';
+const LeaveList = lazy(() => import('./components/leave/List.jsx'));
+const AddLeave = lazy(() => import('./components/leave/Add.jsx'));
+const Table = lazy(() => import('./components/leave/Table.jsx'));
+const Detail = lazy(() => import('./components/leave/Detail.jsx'));
 
-//Setting
-import Setting from './components/StudentDashboard/Setting.jsx';
-import Detail from './components/leave/Detail.jsx';
+// Settings / change password
+const Setting = lazy(() => import('./components/StudentDashboard/Setting.jsx'));
+
+const PageLoader = () => (
+  <div className="flex flex-col items-center justify-center min-h-[50vh] py-16">
+    <FaSpinner className="animate-spin text-4xl text-teal-600 mb-3" />
+    <p className="text-gray-600">Loading...</p>
+  </div>
+);
 
 function App() {
-
   return (
-    
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={
-          <Navigate to="/admin-dashboard" />
-        }></Route>
-        
-        <Route path="/" element={
-          <Navigate to="/student-dashboard" />
-        }></Route>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          {/* Root: guards send guests to /login and students to their dashboard. */}
+          <Route path="/" element={<Navigate to="/admin-dashboard" replace />} />
 
-        <Route path="/login" element={
-          <Login />
-        }></Route>
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
-        <Route path="/forgot-password" element={
-          <ForgotPassword />
-        }></Route>
+          {/* Standalone change-password page (also reachable via Settings in each dashboard). */}
+          <Route path="/change-password" element={
+            <PrivateRoutes>
+              <div className="min-h-screen bg-gray-100 px-4 py-6">
+                <Setting />
+              </div>
+            </PrivateRoutes>
+          } />
 
-        <Route path="/reset-password" element={
-          <ResetPassword />
-        }></Route>
+          <Route path="/admin-dashboard" element={
+            <PrivateRoutes>
+              <RoleBaseRoutes requireRole={["admin"]}>
+                <AdminDashboard />
+              </RoleBaseRoutes>
+            </PrivateRoutes>
+          }>
+            <Route index element={<AdminSummary />} />
+            <Route path="departments" element={<DepartmentList />} />
+            <Route path="add-department" element={<AddDepartment />} />
+            <Route path="department/:id" element={<EditDepartment />} />
 
-        <Route path="/admin-dashboard" element={
-          <PrivateRoutes>
-            <RoleBaseRoutes requireRole={["admin"]}>
-              <AdminDashboard />
-            </RoleBaseRoutes>
-          </PrivateRoutes>
-        }>
-          <Route index element={<AdminSummary />} />
-          <Route path="/admin-dashboard/departments" element={<DepartmentList />} />
-          <Route path="/admin-dashboard/add-department" element={<AddDepartment />} />
-          <Route path="/admin-dashboard/department/:id" element={<EditDepartment />} />
+            {/* Student routes */}
+            <Route path="students" element={<List />} />
+            <Route path="add-student" element={<Add />} />
+            <Route path="students/:id" element={<View />} />
+            <Route path="students/edit/:id" element={<Edit />} />
 
-          {/* Student Route */}
-          <Route path="/admin-dashboard/students" element={<List />} />
-          <Route path="/admin-dashboard/add-student" element={<Add />} />
-          <Route path="/admin-dashboard/students/:id" element={<View />} />
-          <Route path="/admin-dashboard/students/edit/:id" element={<Edit />} />
+            {/* Salary routes */}
+            <Route path="salary/add" element={<AddSalary />} />
+            <Route path="students/salary/:id" element={<ViewSalary />} />
 
-          {/* Salary Route */}
-          <Route path="/admin-dashboard/salary/add" element={<AddSalary />} />
-          <Route path="/admin-dashboard/students/salary/:id" element={<ViewSalary />} />
-          
-          {/* Leaves Request Route */}
-          <Route path="/admin-dashboard/leaves" element={<Table />} />
-          <Route path="/admin-dashboard/leaves/:id" element={<Detail />} />
-          <Route path="/admin-dashboard/students/leaves/:id" element={<LeaveList />} />
-          <Route path="/admin-dashboard/settings" element={<Setting />} />
-        </Route>
+            {/* Leave request routes */}
+            <Route path="leaves" element={<Table />} />
+            <Route path="leaves/:id" element={<Detail />} />
+            <Route path="students/leaves/:id" element={<LeaveList />} />
+            <Route path="settings" element={<Setting />} />
+            <Route path="change-password" element={<Setting />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
 
-        <Route path="/student-dashboard" element={
-          <PrivateRoutes>
-            <RoleBaseRoutes requireRole={["admin", "student"]}>
-              <StudentDashboard />
-            </RoleBaseRoutes>
-          </PrivateRoutes>
-        }>
-        <Route index element={<Summary />} />
-        <Route path="/student-dashboard/profile/:id" element={<View />}></Route>
-        <Route path="/student-dashboard/leaves/:id" element={<LeaveList />}></Route>
-        <Route path="/student-dashboard/add-leaves" element={<AddLeave />}></Route>
-        <Route path="/student-dashboard/salary/:id" element={<ViewSalary />}></Route>
-        <Route path="/student-dashboard/settings" element={<Setting />}></Route>
-        </Route>
-      </Routes>
-    </BrowserRouter> 
+          <Route path="/student-dashboard" element={
+            <PrivateRoutes>
+              <RoleBaseRoutes requireRole={["admin", "student"]}>
+                <StudentDashboard />
+              </RoleBaseRoutes>
+            </PrivateRoutes>
+          }>
+            <Route index element={<Summary />} />
+            <Route path="profile/:id" element={<View />} />
+            <Route path="leaves/:id" element={<LeaveList />} />
+            <Route path="add-leaves" element={<AddLeave />} />
+            <Route path="salary/:id" element={<ViewSalary />} />
+            <Route path="settings" element={<Setting />} />
+            <Route path="change-password" element={<Setting />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
   )
 }
 

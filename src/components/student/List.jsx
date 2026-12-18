@@ -1,19 +1,21 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import { Link } from 'react-router-dom';
 // Import specific icons for clarity and control
-import { FaPlus, FaSearch, FaUserGraduate, FaSpinner, FaExclamationTriangle, FaInfoCircle } from 'react-icons/fa';
+import { FaPlus, FaSearch, FaUserGraduate, FaSpinner, FaExclamationTriangle, FaInfoCircle, FaFileCsv, FaTimes } from 'react-icons/fa';
 
 // Assuming StudentButtons is correctly imported and provides the action buttons
 import { StudentButtons } from "../../utils/StudentHelper";
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
+import { filterStudents, buildCsv, getApiErrorMessage } from '../../utils/helpers';
 const List = () => {
     const [students, setStudents] = useState([]);
     const [filteredStudents, setFilteredStudents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [departmentFilter, setDepartmentFilter] = useState('');
     const [error, setError] = useState(null);
 
     // Memoize the columns to prevent unnecessary re-renders of DataTable
@@ -34,7 +36,7 @@ const List = () => {
                     className='rounded-full object-cover w-10 h-10 border border-gray-200 shadow-sm' // Added shadow-sm for subtle depth
                     src={row.profileImage} // Already handled fallback in data mapping
                     alt={`Profile of ${row.name}`}
-                    onError={(e) => { e.target.src = '/default_avatar.png'; }} // Fallback on image load error
+                    onError={(e) => { if (!e.target.src.endsWith('/default_avatar.svg')) e.target.src = '/default_avatar.svg'; }} // Fallback on image load error
                 />
             ),
             width: '80px',
@@ -45,6 +47,12 @@ const List = () => {
             selector: row => row.name,
             sortable: true,
             minWidth: '150px',
+        },
+        {
+            name: 'Email',
+            selector: row => row.email,
+            sortable: true,
+            minWidth: '180px',
         },
         {
             name: 'Department',
@@ -72,16 +80,16 @@ const List = () => {
             button: true,
             width: '180px',
         },
-    ], []); // Dependencies are stable, so useMemo is effective
+    ], [fetchStudents]);
 
     // --- Data Fetching Logic ---
-    const fetchStudents = async () => {
+    const fetchStudents = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
             const response = await axios.get(`${API_BASE_URL}/api/student`, {
                 headers: {
-                    "Authorization": `Bearer ${localStorage.getItem('token')}`
+                    "Authorization": `Bearer ${getToken()}`
                 }
             });
 
@@ -92,40 +100,53 @@ const List = () => {
                     sno: sno++,
                     dep_name: student.department?.dep_name ?? 'N/A',
                     name: student.userId?.name ?? 'N/A',
+                    email: student.userId?.email ?? 'N/A',
                     studentId: student.studentId ?? 'N/A',
                     dob: student.dob ? new Date(student.dob).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A',
-                    profileImage: student.userId?.profileImage ? student.userId.profileImage : '/default_avatar.png',
+                    profileImage: student.userId?.profileImage ? student.userId.profileImage : '/default_avatar.svg',
                 }));
                 setStudents(data);
             } else {
                 setError(response.data.error || "Failed to fetch student data.");
             }
         } catch (err) {
-            console.error("Error fetching students:", err);
-            if (err.response && err.response.data && err.response.data.error) {
-                setError(err.response.data.error);
-            } else {
-                setError("An unexpected error occurred while fetching student data.");
-            }
+            setError(getApiErrorMessage(err, "An unexpected error occurred while fetching student data."));
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchStudents();
-    }, []);
+    }, [fetchStudents]);
 
     // --- Filtering Logic ---
     useEffect(() => {
-        const lowerCaseSearchTerm = searchTerm.toLowerCase();
-        const filtered = students.filter(student =>
-        (student.name?.toLowerCase().includes(lowerCaseSearchTerm) ||
-            student.dep_name?.toLowerCase().includes(lowerCaseSearchTerm) ||
-            student.studentId?.toLowerCase().includes(lowerCaseSearchTerm))
-        );
-        setFilteredStudents(filtered);
-    }, [searchTerm, students]);
+        setFilteredStudents(filterStudents(students, searchTerm, departmentFilter));
+    }, [searchTerm, departmentFilter, students]);
+
+    const departments = useMemo(
+        () => [...new Set(students.map((s) => s.dep_name).filter((d) => d && d !== 'N/A'))].sort(),
+        [students],
+    );
+
+    const exportCsv = () => {
+        const csv = buildCsv(filteredStudents, [
+            { key: 'sno', label: 'S.No' },
+            { key: 'name', label: 'Name' },
+            { key: 'email', label: 'Email' },
+            { key: 'studentId', label: 'Student ID' },
+            { key: 'dep_name', label: 'Department' },
+            { key: 'dob', label: 'Date of Birth' },
+        ]);
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `students-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+    };
 
     // Custom loading component for DataTable
     const CustomLoader = () => (
@@ -150,9 +171,9 @@ const List = () => {
 
 
     return (
-        <div className='p-6 bg-gray-100 min-h-screen'>
-            <div className="bg-white shadow-xl rounded-xl p-6"> {/* Changed shadow to xl for a more premium look */}
-                <div className="flex justify-between items-center mb-6">
+        <div className='p-2 sm:p-6 bg-gray-100 min-h-screen'>
+            <div className="bg-white shadow-xl rounded-xl p-4 sm:p-6"> {/* Changed shadow to xl for a more premium look */}
+                <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
                     <h3 className="text-3xl font-extrabold text-gray-800 flex items-center gap-3">
                         <FaUserGraduate className="text-blue-600" /> Manage Students
                     </h3>
@@ -169,21 +190,54 @@ const List = () => {
                     <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md mb-6 shadow-sm flex items-center justify-center gap-2 animate-fade-in">
                         <FaExclamationTriangle className="text-red-500 text-xl" />
                         <span className="font-semibold">Error:</span> {error}
+                        <button onClick={fetchStudents} className="ml-2 px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm">Retry</button>
                     </div>
                 )}
 
-                <div className='flex justify-between items-center mb-4'>
+                <div className='flex flex-wrap gap-3 justify-between items-center mb-4'>
                     <div className="relative w-full md:w-1/3">
                         <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                         <input
                             type='text'
-                            placeholder='Search by Name, Department, or ID...'
+                            placeholder='Search by Name, Email, Department, or ID...'
                             className='pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200'
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <select
+                            aria-label="Filter by department"
+                            className='px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400'
+                            value={departmentFilter}
+                            onChange={(e) => setDepartmentFilter(e.target.value)}
+                        >
+                            <option value="">All Departments</option>
+                            {departments.map((dep) => (
+                                <option key={dep} value={dep}>{dep}</option>
+                            ))}
+                        </select>
+                        {(searchTerm || departmentFilter) && (
+                            <button
+                                onClick={() => { setSearchTerm(''); setDepartmentFilter(''); }}
+                                className="flex items-center gap-1 px-3 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
+                            >
+                                <FaTimes /> Clear
+                            </button>
+                        )}
+                        <button
+                            onClick={exportCsv}
+                            disabled={filteredStudents.length === 0}
+                            className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg shadow hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <FaFileCsv /> Export CSV
+                        </button>
+                    </div>
                 </div>
+                <p className="text-sm text-gray-500 mb-3">
+                    Showing {filteredStudents.length} of {students.length} student{students.length === 1 ? '' : 's'}
+                    {departmentFilter ? ` in ${departmentFilter}` : ''}
+                </p>
 
                 <DataTable
                     columns={columns}

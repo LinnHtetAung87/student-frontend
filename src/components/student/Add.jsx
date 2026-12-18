@@ -6,7 +6,8 @@ import { FaUserCircle, FaUserPlus, FaSpinner, FaExclamationTriangle, FaCheckCirc
 // Assuming fetchDepartments is correctly imported from StudentHelper
 import { fetchDepartments } from '../../utils/StudentHelper';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
+import { isValidEmail, getApiErrorMessage } from '../../utils/helpers';
 const Add = () => {
     const [departments, setDepartments] = useState([]);
     const [formData, setFormData] = useState({
@@ -72,26 +73,51 @@ const Add = () => {
                 return;
             }
         }
+        if (!isValidEmail(formData.email)) {
+            setError("Please enter a valid email address.");
+            setIsSubmitting(false);
+            return;
+        }
         if (formData.password.length < 6) {
             setError("Password must be at least 6 characters long.");
             setIsSubmitting(false);
             return;
         }
-        if (formData.salary && isNaN(Number(formData.salary))) {
-            setError("Salary must be a valid number.");
+        if (formData.dob && new Date(formData.dob) > new Date()) {
+            setError("Date of birth cannot be in the future.");
             setIsSubmitting(false);
             return;
+        }
+        if (formData.salary && (isNaN(Number(formData.salary)) || Number(formData.salary) < 0)) {
+            setError("Salary must be a non-negative number.");
+            setIsSubmitting(false);
+            return;
+        }
+        if (formData.image) {
+            if (!formData.image.type?.startsWith('image/')) {
+                setError("Profile image must be an image file.");
+                setIsSubmitting(false);
+                return;
+            }
+            if (formData.image.size > 2 * 1024 * 1024) {
+                setError("Profile image must be 2 MB or smaller.");
+                setIsSubmitting(false);
+                return;
+            }
         }
 
         const dataToSend = new FormData();
         Object.keys(formData).forEach((key) => {
-            dataToSend.append(key, formData[key]);
+            const value = formData[key];
+            // Skip empty optionals; appending a null image would send the string "null".
+            if (value === null || value === undefined || value === '') return;
+            dataToSend.append(key, value);
         });
 
         try {
             const response = await axios.post(`${API_BASE_URL}/api/student/add`, dataToSend, {
                 headers: {
-                    "Authorization": `Bearer ${localStorage.getItem('token')}`,
+                    "Authorization": `Bearer ${getToken()}`,
                     "Content-Type": "multipart/form-data" // Important for FormData
                 }
             });
@@ -113,7 +139,7 @@ const Add = () => {
             }
         } catch (err) {
             console.error("Error adding student:", err);
-            setError(err.response?.data?.error || "An unexpected error occurred during student registration.");
+            setError(getApiErrorMessage(err, "An unexpected error occurred during student registration."));
         } finally {
             setIsSubmitting(false);
         }

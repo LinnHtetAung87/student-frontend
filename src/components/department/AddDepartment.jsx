@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react'; // Import useRef
 import { useNavigate } from 'react-router-dom';
 import { FaBuilding, FaInfoCircle, FaSpinner, FaExclamationTriangle, FaCheckCircle, FaPlusSquare } from 'react-icons/fa';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const AddDepartment = () => {
     const [department, setDepartment] = useState({
         dep_name: '',
@@ -60,7 +60,7 @@ const AddDepartment = () => {
         try {
             const response = await axios.post(`${API_BASE_URL}/api/department/add`, department, {
                 headers: {
-                    "Authorization": `Bearer ${localStorage.getItem('token')}`
+                    "Authorization": `Bearer ${getToken()}`
                 }
             });
 

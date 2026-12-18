@@ -2,9 +2,9 @@ import React, { useEffect, useState, useMemo } from 'react';
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import { FaSpinner, FaExclamationTriangle, FaSearch, FaFilter, FaCheckCircle, FaTimesCircle, FaClock, FaBuilding, FaUser, FaInfoCircle, FaCalendarAlt, FaStar } from 'react-icons/fa'; // Import more icons
-import { columns, LeaveButtons } from '../../utils/LeaveHelper'; // Ensure LeaveButtons and columns are imported
+import { LeaveButtons } from '../../utils/LeaveHelper'; // Ensure LeaveButtons and columns are imported
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const Table = () => {
     // State to hold all fetched leaves
     const [leaves, setLeaves] = useState([]);
@@ -31,7 +31,7 @@ const Table = () => {
         setLoadingInitial(true); // Start initial loading
         setFetchError(null);     // Clear previous errors
         try {
-            const token = localStorage.getItem('token');
+            const token = getToken();
             if (!token) {
                 throw new Error("Authentication token not found. Please log in.");
             }
@@ -54,8 +54,8 @@ const Table = () => {
                     return {
                         _id: leave._id,
                         sno: sno++,
-                        studentId: leave.studentId.studentId,
-                        name: leave.studentId.userId.name,
+                        studentId: leave.studentId.studentId ?? 'N/A',
+                        name: leave.studentId.userId?.name ?? 'N/A',
                         leaveType: leave.leaveType,
                         // Use optional chaining and nullish coalescing for safety
                         department: leave.studentId.department?.dep_name ?? 'N/A',

@@ -26,7 +26,7 @@ import { FaPlus, FaSearch, FaBuilding, FaSpinner, FaExclamationTriangle, FaInfoC
 
 import { columns, DepartmentButtons } from "../../utils/DepartmentHelper"; // Keep your existing import
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const DepartmentList = () => {
   const [departments, setDepartments] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -49,7 +49,7 @@ const DepartmentList = () => {
     try {
       const response = await axios.get(`${API_BASE_URL}/api/department`, {
         headers: {
-          "Authorization": `Bearer ${localStorage.getItem('token')}`
+          "Authorization": `Bearer ${getToken()}`
         }
       });
 
@@ -83,9 +83,9 @@ const DepartmentList = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this department? This action cannot be undone.')) {
       try {
-        const response = await axios.delete(`${API_BASE_URL}/api/departments/${id}`, {
+        const response = await axios.delete(`${API_BASE_URL}/api/department/${id}`, {
           headers: {
-            "Authorization": `Bearer ${localStorage.getItem('token')}`
+            "Authorization": `Bearer ${getToken()}`
           }
         });
         if (response.data.success) {
@@ -105,9 +105,10 @@ const DepartmentList = () => {
 
   // Memoize filteredDepartments to prevent unnecessary re-renders
   const filteredDepartments = useMemo(() => {
+    const term = searchTerm.toLowerCase();
     return departments.filter(dep =>
-      dep.dep_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      dep.description.toLowerCase().includes(searchTerm.toLowerCase())
+      (dep.dep_name || '').toLowerCase().includes(term) ||
+      (dep.description || '').toLowerCase().includes(term)
     );
   }, [departments, searchTerm]);
 

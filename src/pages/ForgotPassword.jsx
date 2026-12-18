@@ -3,7 +3,8 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { FaSpinner } from 'react-icons/fa';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL } from '../utils/api';
+import { isValidEmail } from '../utils/helpers';
 
 const ForgotPassword = () => {
     const [email, setEmail] = useState('');
@@ -12,12 +13,16 @@ const ForgotPassword = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setLoading(true);
         setMessage(null);
+        if (!isValidEmail(email)) {
+            setMessage('Please enter a valid email address.');
+            return;
+        }
+        setLoading(true);
         try {
-            const response = await axios.post(`${API_BASE_URL}/api/auth/forgot-password`, { email });
+            const response = await axios.post(`${API_BASE_URL}/api/auth/forgot-password`, { email: email.trim().toLowerCase() });
             setMessage(response.data.message || 'If an account with that email exists, a password reset link has been sent.');
-        } catch (error) {
+        } catch {
             setMessage('If an account with that email exists, a password reset link has been sent.');
         } finally {
             setLoading(false);
@@ -43,6 +48,7 @@ const ForgotPassword = () => {
                         <input
                             type="email"
                             id="email"
+                            autoComplete="email"
                             className='w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:bg-gray-50 disabled:cursor-not-allowed'
                             placeholder="Enter Email"
                             value={email}

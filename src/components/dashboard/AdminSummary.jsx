@@ -12,35 +12,32 @@ import SummaryAreaChartComponent from './AreaChartComponent'; // Ensure this is 
 import SummaryPieChartComponent from './SummaryPieChartComponent'; // Correct import for Pie Chart
 import SummaryLineChartComponent from './SummaryLineChartComponent'; // <--- Import the new Line Chart component
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
+import { formatCurrency, getApiErrorMessage, normalizeLeaveSummary } from '../../utils/helpers';
 
 const AdminSummary = () => {
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const fetchSummary = async () => {
+  const fetchSummary = async () => {
       setLoading(true);
       setError(null);
       try {
         const response = await axios.get(`${API_BASE_URL}/api/dashboard/summary`, {
           headers: {
-            "Authorization": `Bearer ${localStorage.getItem('token')}`
+            "Authorization": `Bearer ${getToken()}`
           }
         });
         setSummary(response.data);
       } catch (err) {
-        console.error("Error fetching summary:", err);
-        if (err.response) {
-          setError(err.response.data.error || "Failed to fetch summary data.");
-        } else {
-          setError("Network error. Please check your connection.");
-        }
+        setError(getApiErrorMessage(err, "Failed to fetch summary data."));
       } finally {
         setLoading(false);
       }
     };
+
+  useEffect(() => {
     fetchSummary();
   }, []);
 
@@ -60,7 +57,7 @@ const AdminSummary = () => {
       <div className="flex flex-col items-center justify-center h-screen bg-red-100 text-red-700 text-lg p-6 rounded-lg shadow-md">
         <FaExclamationTriangle className="text-5xl mb-4" />
         <p>Error: {error}</p>
-        <p className="mt-2">Please try refreshing the page.</p>
+        <button onClick={fetchSummary} className="mt-4 px-5 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700">Retry</button>
       </div>
     );
   }
@@ -77,10 +74,11 @@ const AdminSummary = () => {
   }
 
   // Destructure summary data for easier access
-  const { totalStudents, totalDepartments, totalSalary, leaveSummary } = summary;
+  const { totalStudents = 0, totalDepartments = 0, totalSalary = 0 } = summary;
+  const leave = normalizeLeaveSummary(summary);
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen font-inter"> {/* Added font-inter */}
+    <div className="p-2 sm:p-6 bg-gray-50 min-h-screen font-inter"> {/* Added font-inter */}
       <h3 className="text-3xl font-extrabold text-gray-800 mb-2 border-b pb-2">Dashboard Overview</h3>
       <p className="text-gray-600 mb-8">Quick insights into your Student management system</p>
       {/* Overview Cards */}
@@ -100,13 +98,13 @@ const AdminSummary = () => {
         <SummaryCard
           icon={<FaMoneyBillWave size={24} />}
           text="Total Monthly Pay"
-          number={totalSalary}
+          number={formatCurrency(totalSalary)}
           color="bg-red-600"
         />
         <SummaryCard
           icon={<FaFileAlt size={24} />}
           text="Students Applied for Leave"
-          number={leaveSummary.appliedFor}
+          number={leave.appliedFor}
           color="bg-blue-600"
         />
       </div>
@@ -117,25 +115,25 @@ const AdminSummary = () => {
           <SummaryCard
             icon={<FaFileAlt size={24} />}
             text="Total Leave Requests"
-            number={leaveSummary.approved + leaveSummary.rejected + leaveSummary.pending}
+            number={leave.approved + leave.rejected + leave.pending}
             color="bg-purple-600"
           />
           <SummaryCard
             icon={<FaCheckCircle size={24} />}
             text="Leave Approved"
-            number={leaveSummary.approved}
+            number={leave.approved}
             color="bg-green-600"
           />
           <SummaryCard
             icon={<FaHourglassHalf size={24} />}
             text="Leave Pending"
-            number={leaveSummary.pending}
+            number={leave.pending}
             color="bg-yellow-500"
           />
           <SummaryCard
             icon={<FaTimesCircle size={24} />}
             text="Leave Rejected"
-            number={leaveSummary.rejected}
+            number={leave.rejected}
             color="bg-red-600"
           />
         </div>
@@ -143,7 +141,7 @@ const AdminSummary = () => {
       <div className="mt-12 p-6 bg-white rounded-lg shadow-lg">
         <h3 className="text-3xl text-center font-extrabold text-gray-800 mb-6 border-b pb-3">Radar Chart</h3>
         <div className="flex justify-center">
-          <div className="w-full md:w-[600px] lg:w-[700px] xl:w-[800px] h-[800px]">
+          <div className="w-full max-w-[800px] h-[320px] sm:h-[480px] lg:h-[640px]">
             <RadarChartComponent summary={summary} />
           </div>
         </div>

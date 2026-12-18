@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import axios from 'axios';
+import { API_BASE_URL, getToken, setToken, clearToken, installAuthInterceptor } from '../utils/api';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+installAuthInterceptor();
+
 const userContext = createContext()
 const AuthContext = ({ children }) => {
     const [user, setUser] = useState(null)
@@ -9,45 +11,50 @@ const AuthContext = ({ children }) => {
 
     useEffect(() => {
         const verifyUser = async () => {
-            try {
-                const token = localStorage.getItem('token')
-                if (token) {
-                    const response = await axios.get(`${API_BASE_URL}/api/auth/verify`, {
-                        headers: {
-                            "Authorization": `Bearer ${token}`
-                        }
-                    });                 
-                console.log(response);
-                if (response.data.success) {
-                    setUser(response.data.user)                   
-                }
-            } else {
+            const token = getToken()
+            if (!token) {
                 setUser(null);
                 setLoading(false)
+                return
             }
-            } catch (error) {
-                console.log(error)
-                if (error.response && !error.response.data.error) {
+            try {
+                const response = await axios.get(`${API_BASE_URL}/api/auth/verify`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (response.data.success) {
+                    setUser(response.data.user)
+                } else {
+                    // Token rejected by the server: drop it so we don't retry forever.
+                    clearToken()
                     setUser(null)
-                } 
+                }
+            } catch (error) {
+                // 401/403 = expired or invalid token -> clear it and go to login.
+                // Network/server errors keep the token so a refresh can recover.
+                if (error.response && [401, 403].includes(error.response.status)) {
+                    clearToken()
+                }
+                setUser(null)
             } finally {
                 setLoading(false)
             }
         }
         verifyUser()
     }, [])
-    const login = (user) => {
+
+    const login = (user, token, remember = true) => {
+        if (token) setToken(token, remember);
         setUser(user);
     };
     const logout = () => {
         setUser(null);
-        localStorage.removeItem("token");
+        clearToken();
     };
- return (
-    <userContext.Provider value={{user, login, logout, loading}}>
-        {children}
-    </userContext.Provider>
-  );
+    return (
+        <userContext.Provider value={{ user, login, logout, loading }}>
+            {children}
+        </userContext.Provider>
+    );
 };
 export const useAuth = () => useContext(userContext);
 export default AuthContext

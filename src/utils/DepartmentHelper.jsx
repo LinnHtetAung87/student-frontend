@@ -1,9 +1,5 @@
-// ... (inside DepartmentList component)
-import axios from 'axios';
 import React from 'react';
 import { useNavigate } from "react-router-dom"
-
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
 export const columns = [
     {
       name: 'S.No',
@@ -30,30 +26,10 @@ export const columns = [
   
   export const DepartmentButtons = ({ Id, onDepartmentDelete }) => {
     const navigate = useNavigate()
-    const handleDelete = async (id) => {
-      const confirm = window.confirm("Do You Want To Delete ???")
-      if (confirm) {
-        try {
-          const response = await axios.delete(`${API_BASE_URL}/api/department/${id}`, {
-            headers: {
-              "Authorization" : `Bearer ${localStorage.getItem('token')}`
-            }
-          });
-          if (response.data.success) {
-            onDepartmentDelete()
-          }
-        } catch (error) {
-            if(error.response && !error.response.data.success) {
-              alert(error.response.data.error)
-          } 
-        }
-      }
-    };
-
     return (
         <div className="flex space-x-3">
-            <button className="px-3 py-1 bg-teal-600 text-white" onClick={() => navigate(`/admin-dashboard/department/${Id}`)}>Edit</button>
-            <button className="px-3 py-1 bg-red-600 text-white" onClick={() => handleDelete(Id)}>Delete</button>
+            <button className="px-3 py-1 bg-teal-600 text-white rounded hover:bg-teal-700" onClick={() => navigate(`/admin-dashboard/department/${Id}`)}>Edit</button>
+            <button className="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700" onClick={() => onDepartmentDelete(Id)}>Delete</button>
         </div>
     )
   }

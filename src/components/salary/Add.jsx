@@ -6,7 +6,7 @@ import { FaBuilding, FaUser, FaMoneyBillWave, FaDollarSign, FaMinusCircle, FaCal
 // Assuming these helper functions are in src/utils/StudentHelper.js
 import { fetchDepartments, getStudents } from '../../utils/StudentHelper';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const AddSalary = () => {
     const [salary, setSalary] = useState({
         studentId: '', // Changed from null to empty string for select default
@@ -75,11 +75,10 @@ const AddSalary = () => {
             const studentList = await getStudents(departmentId);
             setStudents(studentList);
             if (studentList.length === 0) {
-                setFetchError("No students found for the selected department.");
+                setValidationErrors(prev => ({ ...prev, studentId: "No students found for the selected department." }));
             }
         } catch (err) {
-            console.error("Error fetching students:", err);
-            setFetchError(err.message || "Failed to load students for this department.");
+            setValidationErrors(prev => ({ ...prev, studentId: err.message || "Failed to load students for this department." }));
         } finally {
             setIsFetchingStudents(false);
         }
@@ -142,7 +141,7 @@ const AddSalary = () => {
 
             const response = await axios.post(`${API_BASE_URL}/api/salary/add`, dataToSend, {
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                    Authorization: `Bearer ${getToken()}`
                 }
             });
 
@@ -156,7 +155,6 @@ const AddSalary = () => {
                     deductions: '',
                     payDate: ''
                 });
-                setDepartments([]); // Re-fetch departments to ensure fresh state if needed, or just clear students
                 setStudents([]);
                 // Optionally, you might want to re-load initial data if the form is meant for continuous entry
                 // loadInitialData();
@@ -439,6 +437,14 @@ return (
                         <FaExclamationTriangle className="text-red-500 text-xs" /> {validationErrors.payDate}
                     </p>
                 )}
+            </div>
+
+            {/* Net salary preview */}
+            <div className="col-span-1 md:col-span-2 bg-teal-50 border border-teal-200 rounded-lg p-4 flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-700">Net Salary Preview</span>
+                <span className="text-xl font-bold text-teal-700">
+                    $ {((parseFloat(salary.basicSalary) || 0) + (parseFloat(salary.allowances) || 0) - (parseFloat(salary.deductions) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
             </div>
 
             {/* Submit */}

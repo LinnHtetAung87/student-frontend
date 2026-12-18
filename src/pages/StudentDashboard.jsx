@@ -1,37 +1,26 @@
-import React, { useEffect } from 'react';
-import { useAuth } from '../context/AuthContext'; // Assuming AuthContext is correctly imported
-import Sidebar from '../components/StudentDashboard/Sidebar'; // This is your Student-specific Sidebar
-import Navbar from '../components/dashboard/Navbar'; // Assuming Navbar is common
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import Sidebar from '../components/StudentDashboard/Sidebar';
+import Navbar from '../components/dashboard/Navbar';
 import { Outlet, useNavigate } from 'react-router-dom';
-import { FaSpinner } from 'react-icons/fa'; // For the loading spinner
+import { FaSpinner } from 'react-icons/fa';
 
 const StudentDashboard = () => {
-    const { user, loading } = useAuth(); // Destructure user and loading state
-    const navigate = useNavigate(); // Initialize useNavigate hook
+    const { user, loading } = useAuth();
+    const navigate = useNavigate();
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
     useEffect(() => {
-        // This effect runs whenever 'user' or 'loading' changes
-        if (!loading) { // Only act once authentication status is determined
+        if (!loading) {
             if (!user) {
-                // If not logged in, redirect to login page
-                navigate('/login', { replace: true }); // Use replace to prevent going back via browser back button
+                navigate('/login', { replace: true });
             } else if (user.role !== 'student') {
-                // If logged in but not a student, redirect to a different dashboard or unauthorized page
-                console.warn(`User ${user.name} with role '${user.role}' tried to access Student Dashboard.`);
-                // Determine appropriate redirect based on role:
-                if (user.role === 'admin') {
-                    navigate('/admin-dashboard/students', { replace: true });
-                } else {
-                    // Fallback for other unexpected roles
-                    navigate('/dashboard', { replace: true }); // A generic dashboard or unauthorized page
-                }
+                navigate('/admin-dashboard', { replace: true });
             }
         }
-    }, [user, loading, navigate]); // Dependencies for the useEffect hook
+    }, [user, loading, navigate]);
 
-    // Render different content based on loading and user status
     if (loading) {
-        // Show a full-page loading spinner while authentication is in progress
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-900 text-white">
                 <div className="flex flex-col items-center">
@@ -41,14 +30,21 @@ const StudentDashboard = () => {
             </div>
         );
     }
-    // If loading is false and user is null or not student, the useEffect will handle redirection.
+
     return (
         <div className='flex'>
-            <Sidebar /> {/* This is the Student-specific Sidebar */}
-            <div className='flex-1 ml-64 bg-gray-100 min-h-screen flex flex-col'>
-                <Navbar /> {/* Common Navbar */}
-                <div className="p-6 flex-grow">
-                    <Outlet /> {/* This renders the nested student-specific routes */}
+            <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+            {sidebarOpen && (
+                <div
+                    className="fixed inset-0 bg-black/50 z-40 md:hidden"
+                    onClick={() => setSidebarOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
+            <div className='flex-1 min-w-0 md:ml-64 bg-gray-100 min-h-screen flex flex-col'>
+                <Navbar onMenuClick={() => setSidebarOpen(true)} />
+                <div className="p-4 sm:p-6 flex-grow">
+                    <Outlet />
                 </div>
             </div>
         </div>

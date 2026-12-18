@@ -4,34 +4,31 @@ import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import { useAuth } from '../../context/AuthContext';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
 const List = () => {
     const { user } = useAuth();
     const [leaves, setLeaves] = useState(null);
     const [loading, setLoading] = useState(true);
     const [filterText, setFilterText] = useState('');
+    const [error, setError] = useState(null);
     const { id } = useParams();
 
     const fetchLeaves = async () => {
         setLoading(true);
+        setError(null);
         try {
             const response = await axios.get(`${API_BASE_URL}/api/leave/${id}/${user.role}`, {
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                    Authorization: `Bearer ${getToken()}`,
                 },
             });
             if (response.data.success) {
-                console.log('Fetched Leaves:', response.data);
-                setLeaves(response.data.leaves);
-            }
-            
-        } catch (error) {
-            if (error.response && !error.response.data.success) {
-                alert(error.response.data.message || 'An error occurred while fetching leaves.');
+                setLeaves(response.data.leaves || []);
             } else {
-                alert('Network error or unexpected issue.');
+                setError(response.data.error || response.data.message || 'Failed to fetch leaves.');
             }
-            
+        } catch (error) {
+            setError(error.response?.data?.error || error.response?.data?.message || 'Network error or unexpected issue. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -78,6 +75,15 @@ const List = () => {
                 name: 'STATUS',
                 selector: row => row.status,
                 sortable: true,
+                cell: row => (
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                        row.status === 'Approved' ? 'bg-green-100 text-green-700'
+                        : row.status === 'Rejected' ? 'bg-red-100 text-red-700'
+                        : 'bg-yellow-100 text-yellow-700'
+                    }`}>
+                        {row.status || 'Pending'}
+                    </span>
+                ),
             },
         ],
         []
@@ -107,11 +113,18 @@ const List = () => {
                 <h3 className='text-2xl font-bold'>Manage Leaves</h3>
             </div>
 
-            <div className='flex justify-between items-center mb-4'>
+            {error && (
+                <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md mb-4 flex items-center justify-center gap-2" role="alert">
+                    <span className="font-semibold">Error:</span> {error}
+                    <button onClick={fetchLeaves} className="ml-2 px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm">Retry</button>
+                </div>
+            )}
+
+            <div className='flex flex-wrap gap-3 justify-between items-center mb-4'>
                 <input
                     type='text'
                     placeholder='Search by Leave Type, Description, or Status'
-                    className='px-4 py-0.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500'
+                    className='px-4 py-1.5 border rounded-md w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-teal-500'
                     value={filterText}
                     onChange={(e) => setFilterText(e.target.value)}
                 />

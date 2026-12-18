@@ -4,7 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import axios from 'axios';
 import { FaLock, FaCheckCircle, FaExclamationTriangle, FaEye, FaEyeSlash } from 'react-icons/fa';
 
-const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
+import { API_BASE_URL, getToken } from '../../utils/api';
+import { validatePasswordChange, getApiErrorMessage } from '../../utils/helpers';
 const Setting = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -16,7 +17,6 @@ const Setting = () => {
     });
 
     const [loading, setLoading] = useState(false); // Controls form submission loading
-    const [fullScreenLoading, setFullScreenLoading] = useState(false); // Controls full-screen overlay
     const [submitError, setSubmitError] = useState(null);
     const [validationErrors, setValidationErrors] = useState({});
     const [successMessage, setSuccessMessage] = useState(null);
@@ -39,22 +39,15 @@ const Setting = () => {
     };
 
     const validateForm = () => {
-        const errors = {};
-        if (!setting.oldPassword) {
-            errors.oldPassword = "Old password is required.";
+        const errors = validatePasswordChange({
+            currentPassword: setting.oldPassword,
+            newPassword: setting.newPassword,
+            confirmPassword: setting.confirmPassword,
+        });
+        if (errors.currentPassword) {
+            errors.oldPassword = errors.currentPassword;
+            delete errors.currentPassword;
         }
-        if (!setting.newPassword) {
-            errors.newPassword = "New password is required.";
-        } else if (setting.newPassword.length < 6) {
-            errors.newPassword = "New password must be at least 6 characters long.";
-        }
-        if (!setting.confirmPassword) {
-            errors.confirmPassword = "Confirm password is required.";
-        } else if (setting.newPassword !== setting.confirmPassword) {
-            errors.confirmPassword = "New password and confirm password do not match.";
-            errors.newPassword = errors.newPassword || "New password and confirm password do not match.";
-        }
-
         setValidationErrors(errors);
         return Object.keys(errors).length === 0;
     };
@@ -66,21 +59,34 @@ const Setting = () => {
 
         if (!validateForm()) return;
 
-        setLoading(true); // Start button loading
-        setFullScreenLoading(true); // Start full-screen loading
-
+        setLoading(true);
         try {
-            const token = localStorage.getItem("token");
-            if (!token) throw new Error("Authentication token not found. Please log in.");
-
-            const response = await axios.put(
-                `${API_BASE_URL}/api/setting/change-password`,
-                setting,
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const token = getToken();
+            if (!token) {
+                setSubmitError("Your session has expired. Please log in again.");
+                return;
+            }
+            const headers = { Authorization: `Bearer ${token}` };
+            let response;
+            try {
+                response = await axios.post(
+                    `${API_BASE_URL}/api/auth/change-password`,
+                    { currentPassword: setting.oldPassword, newPassword: setting.newPassword },
+                    { headers }
+                );
+            } catch (err) {
+                // Older backend without the new endpoint: fall back to the
+                // legacy settings route so the page keeps working either way.
+                if (err.response?.status !== 404) throw err;
+                response = await axios.put(
+                    `${API_BASE_URL}/api/setting/change-password`,
+                    { userId: user?._id, oldPassword: setting.oldPassword, newPassword: setting.newPassword, confirmPassword: setting.confirmPassword },
+                    { headers }
+                );
+            }
 
             if (response.data.success) {
-                setSuccessMessage("Password changed successfully!");
+                setSuccessMessage(response.data.message || "Password changed successfully!");
                 setSetting({
                     userId: user?._id,
                     oldPassword: "",
@@ -88,48 +94,17 @@ const Setting = () => {
                     confirmPassword: "",
                 });
                 setValidationErrors({});
-
-                let redirectToPath = "/";
-                if (user && user.role) {
-                    if (user.role === 'admin') redirectToPath = "/admin-dashboard";
-                    else if (user.role === 'student') redirectToPath = "/student-dashboard";
-                }
-
-                // Keep full screen loading for a short duration even after success, then navigate
-                setTimeout(() => {
-                    setFullScreenLoading(false); // Hide full-screen loading
-                    navigate(redirectToPath);
-                }, 1500);
-
+                const redirectToPath = user?.role === 'admin' ? "/admin-dashboard" : "/student-dashboard";
+                setTimeout(() => navigate(redirectToPath), 1500);
             } else {
-                setSubmitError(response.data.error || "Failed to change password. Please try again.");
-                setFullScreenLoading(false); // Hide full-screen loading on error
+                setSubmitError(response.data.error || response.data.message || "Failed to change password. Please try again.");
             }
         } catch (error) {
-            console.error("Error changing password:", error);
-            if (error.response?.data?.error) {
-                setSubmitError(error.response.data.error);
-            } else {
-                setSubmitError("An unexpected error occurred. Please check your network and try again.");
-            }
-            setFullScreenLoading(false); // Hide full-screen loading on network error
+            setSubmitError(getApiErrorMessage(error, "Failed to change password. Please check your current password and try again."));
         } finally {
-            setLoading(false); // Always stop button loading
+            setLoading(false);
         }
     };
-
-    // --- Full-screen Loading Overlay ---
-    if (fullScreenLoading) {
-        return (
-            <div className="fixed inset-0 flex items-center justify-center bg-gray-200 bg-opacity-75 z-50">
-                <div className="flex flex-col items-center p-8 bg-white rounded-lg shadow-xl">
-                    <div className="spinner-teal-blue text-5xl mb-4" style={{ width: '48px', height: '48px', borderWidth: '6px' }}></div>
-                    <p className="text-xl font-semibold text-gray-700">Changing Password...</p>
-                    <p className="text-sm text-gray-500 mt-2">Please wait while your password is updated.</p>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div className='max-w-md mx-auto mt-10 bg-white p-8 rounded-xl shadow-2xl border border-gray-100 animate-fade-in'>
@@ -159,17 +134,18 @@ const Setting = () => {
 
             <form onSubmit={handleSubmit} noValidate className='space-y-6'>
 
-                {/* Old Password */}
+                {/* Current Password */}
                 <div>
                     <label htmlFor='oldPassword' className='block text-sm font-medium text-gray-700 mb-1'>
-                        Old Password
+                        Current Password
                     </label>
                     <div className="relative">
                         <input
                             type={showOldPassword ? "text" : "password"}
                             id='oldPassword'
                             name='oldPassword'
-                            placeholder='Enter your old password'
+                            autoComplete='current-password'
+                            placeholder='Enter your current password'
                             onChange={handleChange}
                             value={setting.oldPassword}
                             className={`mt-1 w-full p-2 pr-10 border rounded-md focus:ring-teal-500 focus:border-teal-500 transition duration-150 ${validationErrors.oldPassword ? 'border-red-500' : 'border-gray-300'}`}
@@ -205,6 +181,7 @@ const Setting = () => {
                             type={showNewPassword ? "text" : "password"}
                             id='newPassword'
                             name='newPassword'
+                            autoComplete='new-password'
                             placeholder='Enter your new password'
                             onChange={handleChange}
                             value={setting.newPassword}
@@ -241,6 +218,7 @@ const Setting = () => {
                             type={showConfirmPassword ? "text" : "password"}
                             id='confirmPassword'
                             name='confirmPassword'
+                            autoComplete='new-password'
                             placeholder='Confirm your new password'
                             onChange={handleChange}
                             value={setting.confirmPassword}
@@ -271,7 +249,7 @@ const Setting = () => {
                 <button
                     type='submit'
                     className='w-full mt-8 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-200 ease-in-out transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3'
-                    disabled={loading || fullScreenLoading} // Disable if either loading state is active
+                    disabled={loading}
                 >
                     {loading ? (
                         <>
