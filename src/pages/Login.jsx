@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { FaSpinner, FaEye, FaEyeSlash } from 'react-icons/fa'; // Import spinner and eye icons
 
 const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL || 'http://localhost:5000';
@@ -97,7 +97,7 @@ const Login = () => {
                             <input type="checkbox" id="remember" className="mr-2 h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded" disabled={loading} />
                             <span>Remember me</span>
                         </label>
-                        <a href='#' className='text-teal-600 hover:underline text-sm'>Forgot password?</a>
+                        <Link to='/forgot-password' className='text-teal-600 hover:underline text-sm'>Forgot password?</Link>
                     </div>
                     <button
                         type="submit"

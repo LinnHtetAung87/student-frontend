@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate} from 'react-router-dom'
 import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import AdminDashboard from './pages/AdminDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import PrivateRoutes from './utils/PrivateRoutes';
@@ -45,6 +47,14 @@ function App() {
 
         <Route path="/login" element={
           <Login />
+        }></Route>
+
+        <Route path="/forgot-password" element={
+          <ForgotPassword />
+        }></Route>
+
+        <Route path="/reset-password" element={
+          <ResetPassword />
         }></Route>
 
         <Route path="/admin-dashboard" element={
