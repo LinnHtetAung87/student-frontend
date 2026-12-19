@@ -1,8 +1,112 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/"
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/change-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/departments",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/add-department",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/department/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/students",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/add-student",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/students/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/students/edit/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/salary/add",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/students/salary/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/leaves",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/leaves/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/students/leaves/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/settings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin-dashboard/change-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/student-dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/student-dashboard/profile/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/student-dashboard/leaves/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/student-dashboard/add-leaves",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/student-dashboard/salary/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/student-dashboard/settings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/student-dashboard/change-password",
+      "destination": "/index.html"
     }
   ],
   "headers": [

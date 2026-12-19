@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaExclamationTriangle } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 
 const NotFound = () => {
     const { user } = useAuth();
+    useEffect(() => {
+        document.title = '404 - Page Not Found | Student Job Tracker';
+    }, []);
     const homePath = !user ? '/login' : user.role === 'admin' ? '/admin-dashboard' : '/student-dashboard';
     return (
         <div className='flex flex-col items-center justify-center min-h-[60vh] px-4 py-16 text-center'>
